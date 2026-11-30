@@ -323,7 +323,7 @@ export function Offer() {
                   height={56}
                   className="h-14 w-14 shrink-0 object-contain"
                 />
-                <div className="flex items-center gap-2 rounded bg-[#36d399] px-3 py-2 text-[10px] font-black uppercase text-white">
+                <div className="flex items-center gap-2 rounded bg-[#36d399] px-3 py-2 text-[12px] font-black uppercase text-white">
                   <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
                     <path d="M14 3v5h5" />
@@ -343,13 +343,13 @@ export function Offer() {
                   (summary.length ? (
                     summary.map((row) => (
                       <div key={row.label} className="border-b border-white/15 py-4 last:border-b-0">
-                        <p className="text-[10px] font-black uppercase text-[#36d399]">{row.label}</p>
+                        <p className="text-[12px] font-black uppercase text-[#36d399]">{row.label}</p>
                         <p className="mt-1 text-[17px] font-extrabold leading-snug">{row.value}</p>
                       </div>
                     ))
                   ) : (
                     <div className="py-5">
-                      <p className="text-[10px] font-black uppercase text-[#36d399]">Status</p>
+                      <p className="text-[12px] font-black uppercase text-[#36d399]">Status</p>
                       <p className="mt-1 text-[17px] font-extrabold">Personalized protocol prepared</p>
                     </div>
                   ))}
@@ -372,7 +372,7 @@ export function Offer() {
               <div ref={pricingRef}>
                 {/* Complete */}
                 <article className="relative mx-auto mt-8 max-w-[680px] overflow-hidden rounded-2xl border-2 border-[#15803d] bg-white p-6 shadow-2xl">
-                  <div className="absolute inset-x-0 top-0 bg-[#15803d] py-2 text-center text-[11px] font-black uppercase tracking-wide text-white">
+                  <div className="absolute inset-x-0 top-0 bg-[#15803d] py-2 text-center text-[12px] font-black uppercase tracking-wide text-white">
                     Most Popular
                   </div>
 
@@ -451,13 +451,13 @@ export function Offer() {
                 <article className="mx-auto mt-4 max-w-[680px] rounded-2xl border border-[#dce0e5] p-6">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                      <p className="text-[10px] font-black uppercase text-[#15803d]">Essential access</p>
+                      <p className="text-[12px] font-black uppercase text-[#15803d]">Essential access</p>
                       <h3 className="mt-1 text-xl font-black">Vireon Essential</h3>
                       <p className="mt-1 text-sm text-[#67717e]">Your protocol and core tools, without the bonus library</p>
                     </div>
                     <div className="text-right">
                       <span className="text-3xl font-black">{usd(PRICES.essential.charged)}</span>
-                      <p className="text-[10px] font-semibold text-[#67717e]">one-time</p>
+                      <p className="text-[12px] font-semibold text-[#67717e]">one-time</p>
                     </div>
                   </div>
 
@@ -488,7 +488,7 @@ export function Offer() {
                 </article>
               </div>
 
-              <div className="mt-5 flex items-center justify-center gap-4 text-[11px] font-semibold text-[#67717e]">
+              <div className="mt-5 flex items-center justify-center gap-4 text-[12px] font-semibold text-[#67717e]">
                 <span className="flex items-center gap-1">
                   <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2">
                     <rect x="4" y="10" width="16" height="11" rx="2" />
@@ -529,7 +529,7 @@ export function Offer() {
                       className="h-20 w-20 shrink-0 rounded object-cover"
                     />
                     <div className="min-w-0">
-                      <p className="text-[10px] font-black uppercase text-[#15803d]">
+                      <p className="text-[12px] font-black uppercase text-[#15803d]">
                         Bonus {i + 1} · <span className="line-through opacity-70">${b.price}</span> $0
                       </p>
                       <p className="mt-1 text-sm font-extrabold leading-tight">{b.title}</p>
@@ -672,7 +672,7 @@ export function Offer() {
                   Essential · {usd(PRICES.essential.charged)} →
                 </a>
               </div>
-              <p className="mt-4 text-[10px] opacity-60">
+              <p className="mt-4 text-[12px] opacity-60">
                 This educational program is not a substitute for professional medical advice. Results vary.
               </p>
             </div>

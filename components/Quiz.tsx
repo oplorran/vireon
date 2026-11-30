@@ -20,6 +20,7 @@ import { getLead, saveLead, sendLead, visitorId } from "@/lib/lead";
  */
 type Stage =
   | { kind: "age" }
+  | { kind: "weight" }
   | { kind: "question"; index: number }
   | { kind: "saved" }
   | { kind: "confirmed" }
@@ -43,6 +44,8 @@ const STEP_OF_QUESTION = [3, 4, 6, 7, 8, 9, 12, 13, 14, 15, 16];
 function stepOf(stage: Stage): number {
   switch (stage.kind) {
     case "age":
+      return 1;
+    case "weight":
       return 2;
     case "question":
       return STEP_OF_QUESTION[stage.index];
@@ -72,7 +75,7 @@ function stepOf(stage: Stage): number {
 }
 
 /** All funnel positions in order. Progress = position / total. Never regresses. */
-const STEP_ORDER = [2, 3, 4, 5, 6, 7, 8, 9, 10, 10.5, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22];
+const STEP_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10.5, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22];
 
 function progressOf(step: number): number {
   const idx = STEP_ORDER.indexOf(step);
@@ -172,7 +175,8 @@ export function Quiz() {
   const [maxProgress, setMaxProgress] = useState(0);
   const [leadName, setLeadName] = useState("");
   const [leadEmail, setLeadEmail] = useState("");
-  const [leadError, setLeadError] = useState("");
+  const [leadNameError, setLeadNameError] = useState("");
+  const [leadEmailError, setLeadEmailError] = useState("");
 
   /** Creates the visitor id on the first quiz view and restores a saved lead. */
   useEffect(() => {
@@ -247,7 +251,8 @@ export function Quiz() {
 
   const advance = useCallback(() => {
     setStage((current) => {
-      if (current.kind === "age") return { kind: "question", index: 0 };
+      if (current.kind === "age") return { kind: "weight" };
+      if (current.kind === "weight") return { kind: "question", index: 0 };
       if (current.kind === "question") {
         // e4 (duration) → e5 "profile saved"
         if (current.index === Q("duration")) return { kind: "saved" };
@@ -278,8 +283,9 @@ export function Quiz() {
   const back = useCallback(() => {
     setStage((current) => {
       if (current.kind === "age") return current;
+      if (current.kind === "weight") return { kind: "age" };
       if (current.kind === "question") {
-        if (current.index === 0) return { kind: "age" };
+        if (current.index === 0) return { kind: "weight" };
         return { kind: "question", index: current.index - 1 };
       }
       if (current.kind === "saved") return { kind: "question", index: Q("duration") };
@@ -393,14 +399,18 @@ export function Quiz() {
     e.preventDefault();
     const name = leadName.trim();
     const email = leadEmail.trim().toLowerCase();
+    let valid = true;
+    setLeadNameError("");
+    setLeadEmailError("");
     if (name.length < 2) {
-      setLeadError("Please enter your first name.");
-      return;
+      setLeadNameError("Please enter your first name.");
+      valid = false;
     }
     if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,24}$/.test(email)) {
-      setLeadError("Please enter a valid email address.");
-      return;
+      setLeadEmailError("Please enter a valid email address.");
+      valid = false;
     }
+    if (!valid) return;
     saveLead(email, name);
     sendLead("lead", quizPayload());
     advance();
@@ -453,26 +463,16 @@ export function Quiz() {
           <span className="text-[12px] text-[#666]">{sectionLabel(step)}</span>
         </div>
         <div className="w-full px-4 py-2">
-          <div className="h-1.5 overflow-hidden rounded-full bg-gray-100">
-            <div className="h-full bg-emerald-500 transition-all duration-500" style={{ width: `${progress}%` }} />
+          <div className="h-1 overflow-hidden rounded-full bg-[#e5e7eb]">
+            <div className="h-full rounded-full bg-[#15803d] transition-all duration-500" style={{ width: `${progress}%` }} />
           </div>
         </div>
       </div>
     </div>
   );
 
-  /* ---------- Step: age and weight (e2) ---------- */
+  /* ---------- Step: age (e1) ---------- */
   if (stage.kind === "age") {
-    // The original keeps the weight in kilograms and converts for the lb view.
-    const mostrado = unit === "lb" ? Math.round(weight * 2.20462) : weight;
-    const minimo = unit === "lb" ? Math.round(40 * 2.20462) : 40;
-    const maximo = unit === "lb" ? Math.round(200 * 2.20462) : 200;
-    const mudar = (delta: number) =>
-      setWeight((v) => {
-        const atual = unit === "lb" ? Math.round(v * 2.20462) : v;
-        const alvo = Math.min(maximo, Math.max(minimo, atual + delta));
-        return unit === "lb" ? alvo / 2.20462 : alvo;
-      });
     return (
       <div className="min-h-screen bg-white">
         {header}
@@ -481,10 +481,10 @@ export function Quiz() {
           {shell(
             <>
               <h2 className="mb-1 text-center text-[24px] font-bold leading-tight text-[#1a1a1a]">
-                What is your age and weight?
+                What is your age?
               </h2>
               <p className="mb-5 text-center text-[13px] leading-relaxed text-[#666]">
-                This determines the exact baking soda concentration in your formula.
+                This determines the concentration in your formula.
               </p>
 
               <div className="mb-4 flex flex-col gap-2">
@@ -499,13 +499,13 @@ export function Quiz() {
                         const mid: Record<string, number> = { "25 - 35 years": 30, "36 - 50 years": 43, "51 - 65 years": 58, "65+ years": 70 };
                         if (mid[band]) setAge(mid[band]);
                       }}
-                      className={`flex items-center gap-3 rounded-xl border px-5 py-3.5 text-left transition-all duration-200 ${
-                        active ? "border-2 border-[#15803d] bg-[#f0faf5]" : "border-[#e8e8e8]"
+                      className={`flex items-center gap-3 rounded-xl border px-5 py-3.5 text-left transition-all duration-200 active:scale-[0.97] ${
+                        active ? "border-2 border-[#15803d] bg-[#f0faf5] shadow-[0_0_0_3px_rgba(21,128,61,0.12)]" : "border-[#e0e0e0]"
                       }`}
                     >
                       <span
-                        className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 ${
-                          active ? "border-[#15803d] bg-[#15803d]" : "border-[#ccc]"
+                        className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 transition-all duration-200 ${
+                          active ? "border-[#15803d] bg-[#15803d] animate-scale-check" : "border-[#ccc]"
                         }`}
                       >
                         {active && <span className="text-xs text-white">✓</span>}
@@ -517,7 +517,7 @@ export function Quiz() {
               </div>
 
               <div className="mt-2">
-                <p className="mb-2 text-center text-[13px] font-medium text-[#666]">Prefer to give your exact age?</p>
+                <p className="mb-2 text-center text-[13px] font-medium text-[#666]">Or give your exact age:</p>
                 <div className="flex items-center justify-between gap-3 rounded-2xl border-2 border-[#e8f2ec] bg-[#f8fbf9] px-3 py-4">
                   <button
                     type="button"
@@ -554,70 +554,105 @@ export function Quiz() {
                 </div>
               </div>
 
-              <div className="mt-5">
-                <p className="mb-2 text-center text-[13px] font-medium text-[#666]">Your current weight</p>
-                <div className="mb-2 flex items-center justify-center">
-                  <div className="inline-flex rounded-full border border-[#e8e8e8] bg-[#f0f3f1] p-1">
-                    {(["lb", "kg"] as const).map((u) => (
-                      <button
-                        key={u}
-                        type="button"
-                        onClick={() => setUnit(u)}
-                        aria-pressed={unit === u}
-                        className={`min-w-[64px] rounded-full px-4 py-1.5 text-[13px] font-semibold transition-all ${
-                          unit === u ? "bg-[#15803d] text-white shadow-sm" : "text-[#666]"
-                        }`}
-                      >
-                        {u}
-                      </button>
-                    ))}
-                  </div>
+            </>,
+          )}
+        </div>
+
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#e8e8e8] bg-white px-6 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+          <div className="mx-auto max-w-[440px]">
+            <button
+              type="button"
+              onClick={advance}
+              className="w-full rounded-xl bg-[#15803d] py-3.5 text-[16px] font-semibold text-white transition-colors hover:bg-[#166534]"
+            >
+              Continue
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  /* ---------- Step: weight (e2) ---------- */
+  if (stage.kind === "weight") {
+    const mostrado = unit === "lb" ? Math.round(weight * 2.20462) : weight;
+    const minimo = unit === "lb" ? Math.round(40 * 2.20462) : 40;
+    const maximo = unit === "lb" ? Math.round(200 * 2.20462) : 200;
+    const mudar = (delta: number) =>
+      setWeight((v) => {
+        const atual = unit === "lb" ? Math.round(v * 2.20462) : v;
+        const alvo = Math.min(maximo, Math.max(minimo, atual + delta));
+        return unit === "lb" ? alvo / 2.20462 : alvo;
+      });
+    return (
+      <div className="min-h-screen bg-white">
+        {header}
+
+        <div className="pb-28 pt-24">
+          {shell(
+            <>
+              <h2 className="mb-1 text-center text-[24px] font-bold leading-tight text-[#1a1a1a]">
+                What is your current weight?
+              </h2>
+              <p className="mb-5 text-center text-[13px] leading-relaxed text-[#666]">
+                This fine-tunes your daily dose.
+              </p>
+
+              <div className="mb-3 flex items-center justify-center">
+                <div className="inline-flex rounded-full border border-[#e8e8e8] bg-[#f0f3f1] p-1">
+                  {(["lb", "kg"] as const).map((u) => (
+                    <button
+                      key={u}
+                      type="button"
+                      onClick={() => setUnit(u)}
+                      aria-pressed={unit === u}
+                      className={`min-h-[44px] min-w-[64px] rounded-full px-4 py-1.5 text-[13px] font-semibold transition-all ${
+                        unit === u ? "bg-[#15803d] text-white shadow-sm" : "text-[#666]"
+                      }`}
+                    >
+                      {u}
+                    </button>
+                  ))}
                 </div>
-                <div className="flex items-center justify-between gap-3 rounded-2xl border-2 border-[#e8f2ec] bg-[#f8fbf9] px-3 py-4">
-                  <button
-                    type="button"
-                    aria-label="Decrease"
-                    disabled={mostrado <= minimo}
-                    onPointerDown={() => mostrado > minimo && startHold(-1, mudar)}
-                    onPointerUp={stopHold}
-                    onPointerLeave={stopHold}
-                    onPointerCancel={stopHold}
-                    className={`flex h-12 w-12 select-none items-center justify-center rounded-full border-2 border-[#15803d] text-2xl font-bold transition-all ${
-                      mostrado <= minimo
-                        ? "cursor-not-allowed bg-[#e8e8e8] text-[#777]"
-                        : "bg-white text-[#15803d] active:scale-90"
-                    }`}
-                  >
-                    −
-                  </button>
-                  <div className="flex flex-1 flex-col items-center">
-                    <div className="flex items-baseline justify-center gap-1.5">
-                      <span className="text-[40px] font-extrabold leading-none tabular-nums text-[#1a1a1a]">
-                        {mostrado}
-                      </span>
-                      <span className="text-[15px] font-medium text-[#666]">{unit}</span>
-                    </div>
-                    <span className="mt-1 text-[12px] tabular-nums text-[#8a8a8a]">
-                      ≈ {unit === "lb" ? Math.round(weight) : Math.round(weight * 2.20462)} {unit === "lb" ? "kg" : "lb"}
-                    </span>
+              </div>
+              <div className="flex items-center justify-between gap-3 rounded-2xl border-2 border-[#e8f2ec] bg-[#f8fbf9] px-3 py-4">
+                <button
+                  type="button"
+                  aria-label="Decrease"
+                  disabled={mostrado <= minimo}
+                  onPointerDown={() => mostrado > minimo && startHold(-1, mudar)}
+                  onPointerUp={stopHold}
+                  onPointerLeave={stopHold}
+                  onPointerCancel={stopHold}
+                  className={`flex h-12 w-12 select-none items-center justify-center rounded-full border-2 border-[#15803d] text-2xl font-bold transition-all ${
+                    mostrado <= minimo ? "cursor-not-allowed bg-[#e8e8e8] text-[#777]" : "bg-white text-[#15803d] active:scale-90"
+                  }`}
+                >
+                  −
+                </button>
+                <div className="flex flex-1 flex-col items-center">
+                  <div className="flex items-baseline justify-center gap-1.5">
+                    <span className="text-[48px] font-extrabold leading-none tabular-nums text-[#1a1a1a]">{mostrado}</span>
+                    <span className="text-[16px] font-medium text-[#666]">{unit}</span>
                   </div>
-                  <button
-                    type="button"
-                    aria-label="Increase"
-                    disabled={mostrado >= maximo}
-                    onPointerDown={() => mostrado < maximo && startHold(1, mudar)}
-                    onPointerUp={stopHold}
-                    onPointerLeave={stopHold}
-                    onPointerCancel={stopHold}
-                    className={`flex h-12 w-12 select-none items-center justify-center rounded-full text-2xl font-bold transition-all ${
-                      mostrado >= maximo
-                        ? "cursor-not-allowed bg-[#e8e8e8] text-[#777]"
-                        : "bg-[#15803d] text-white active:scale-90"
-                    }`}
-                  >
-                    +
-                  </button>
+                  <span className="mt-1 text-[12px] tabular-nums text-[#777]">
+                    ≈ {unit === "lb" ? Math.round(weight) : Math.round(weight * 2.20462)} {unit === "lb" ? "kg" : "lb"}
+                  </span>
                 </div>
+                <button
+                  type="button"
+                  aria-label="Increase"
+                  disabled={mostrado >= maximo}
+                  onPointerDown={() => mostrado < maximo && startHold(1, mudar)}
+                  onPointerUp={stopHold}
+                  onPointerLeave={stopHold}
+                  onPointerCancel={stopHold}
+                  className={`flex h-12 w-12 select-none items-center justify-center rounded-full text-2xl font-bold transition-all ${
+                    mostrado >= maximo ? "cursor-not-allowed bg-[#e8e8e8] text-[#777]" : "bg-[#15803d] text-white active:scale-90"
+                  }`}
+                >
+                  +
+                </button>
               </div>
             </>,
           )}
@@ -663,8 +698,8 @@ export function Quiz() {
           <p className="mb-6 text-center text-[13px] text-[#666]">{subtitle}</p>
 
           {/* The recipe card lands 600 ms after the screen, as in the original. */}
-          <div className={`mb-5 w-full transition-all duration-400 ${recipeReady ? "opacity-100" : "opacity-0"}`}>
-            <div className="w-full rounded-xl border border-[#e8e8e8] bg-[#f8fbf9] p-4">
+          <div className={`mb-5 w-full transition-all duration-400 ${recipeReady ? "opacity-100 animate-fade-up" : "opacity-0"}`}>
+            <div className="w-full rounded-xl border border-[#e8e8e8] bg-[#f8fbf9] p-4 shadow-card-sm">
               <div className="mb-3 flex items-center justify-between">
                 <span className="text-[13px] font-semibold text-[#1a1a1a]">📋 Your personalized recipe</span>
                 <span className="text-[12px] font-bold text-[#15803d]">{recipePercent}%</span>
@@ -765,33 +800,39 @@ export function Quiz() {
                 Your recipe is 75% ready. Save your results to watch Dr Thompson&apos;s explanation and finish your dose.
               </p>
               <form onSubmit={submitLead} noValidate className="flex w-full flex-col gap-3">
-                <input
-                  type="text"
-                  name="name"
-                  autoComplete="given-name"
-                  placeholder="Your first name"
-                  value={leadName}
-                  onChange={(e) => {
-                    setLeadName(e.target.value);
-                    setLeadError("");
-                  }}
-                  className={input}
-                />
-                <input
-                  type="email"
-                  name="email"
-                  inputMode="email"
-                  autoComplete="email"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  placeholder="Your best email"
-                  value={leadEmail}
-                  onChange={(e) => {
-                    setLeadEmail(e.target.value);
-                    setLeadError("");
-                  }}
-                  className={input}
-                />
+                <div>
+                  <input
+                    type="text"
+                    name="name"
+                    autoComplete="given-name"
+                    placeholder="Your first name"
+                    value={leadName}
+                    onChange={(e) => {
+                      setLeadName(e.target.value);
+                      setLeadNameError("");
+                    }}
+                    className={`${input}${leadNameError ? " border-red-400" : ""}`}
+                  />
+                  {leadNameError && <p className="mt-1 text-[13px] text-[#c62828]">{leadNameError}</p>}
+                </div>
+                <div>
+                  <input
+                    type="email"
+                    name="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    placeholder="Your best email"
+                    value={leadEmail}
+                    onChange={(e) => {
+                      setLeadEmail(e.target.value);
+                      setLeadEmailError("");
+                    }}
+                    className={`${input}${leadEmailError ? " border-red-400" : ""}`}
+                  />
+                  {leadEmailError && <p className="mt-1 text-[13px] text-[#c62828]">{leadEmailError}</p>}
+                </div>
                 {emailSuggestion && (
                   <button
                     type="button"
@@ -801,7 +842,6 @@ export function Quiz() {
                     Did you mean <span className="font-semibold text-[#15803d] underline">{emailSuggestion}</span>?
                   </button>
                 )}
-                {leadError && <p className="text-[13px] text-[#c62828]">{leadError}</p>}
                 <button
                   type="submit"
                   className="mt-1 w-full rounded-xl bg-[#15803d] py-3.5 text-[16px] font-semibold text-white transition-colors hover:bg-[#166534]"
@@ -832,11 +872,16 @@ export function Quiz() {
               <div className="mb-3 w-full">
                 <Vsl variant="quiz" />
               </div>
+              {!vslUnlocked && (
+                <p className="mt-3 animate-pulse text-center text-[13px] text-[#666]">
+                  ⏳ Watch the video — a button will appear when it&apos;s done
+                </p>
+              )}
               {vslUnlocked && (
                 <button
                   type="button"
                   onClick={advance}
-                  className="mt-3 w-full rounded-xl bg-[#15803d] py-3.5 text-[16px] font-semibold text-white"
+                  className="mt-3 w-full rounded-xl bg-[#15803d] py-3.5 text-[16px] font-semibold text-white animate-fade-up"
                 >
                   Continue
                 </button>
@@ -877,7 +922,7 @@ export function Quiz() {
                 </p>
               </div>
 
-              <div className="mb-5 w-full rounded-xl border-2 border-[#15803d] bg-[#f8fbf9] p-5">
+              <div className="mb-5 w-full rounded-xl border-2 border-[#15803d] bg-[#f8fbf9] p-5 shadow-card-md">
                 <div className="mb-3 flex items-center gap-2">
                   <span className="text-lg">📋</span>
                   <h3 className="text-[16px] font-bold text-[#1a1a1a]">Your personalized recipe</h3>
@@ -924,7 +969,7 @@ export function Quiz() {
                 ))}
               </div>
 
-              <div className="mb-5 w-full rounded-xl border border-[#e8e8e8] p-5">
+              <div className="mb-5 w-full rounded-xl border border-[#e8e8e8] p-5 shadow-card-sm">
                 <Stars className="mb-2 text-sm" />
                 <p className="mb-2 text-[14px] italic text-[#1a1a1a]">
                   &quot;In 5 days I got morning erections back like I was 20&quot;
@@ -956,7 +1001,7 @@ export function Quiz() {
                   ["Drink it once a day", "In the morning or before bed"],
                   ["Follow it for 30 days", "The complete protocol"],
                 ].map(([title, text], i) => (
-                  <div key={title} className="flex items-start gap-3 rounded-xl border border-[#e8e8e8] bg-[#f8faf8] p-3.5">
+                  <div key={title} className="flex items-start gap-3 rounded-xl border border-[#e8e8e8] bg-[#f8faf8] p-3.5 shadow-card-sm animate-fade-up" style={{ animationDelay: `${i * 100}ms` }}>
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#15803d] text-sm font-bold text-white">
                       {i + 1}
                     </div>
@@ -1015,7 +1060,7 @@ export function Quiz() {
 
               <div className="mb-6 w-full space-y-3">
                 {stories.map(([src, who, city, quote]) => (
-                  <div key={who} className="rounded-xl border border-[#e8e8e8] p-5">
+                  <div key={who} className="rounded-xl border border-[#e8e8e8] p-5 shadow-card-sm">
                     <div className="mb-3 flex items-center gap-3">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -1085,7 +1130,7 @@ export function Quiz() {
                 style={{
                   opacity: i < line ? 1 : 0,
                   transform: i < line ? "translateY(0)" : "translateY(8px)",
-                  color: i === line - 1 ? "#15803d" : "#888",
+                  color: i === line - 1 ? "#15803d" : "#666",
                   fontWeight: i === line - 1 ? 600 : 400,
                 }}
               >
@@ -1115,7 +1160,7 @@ export function Quiz() {
               />
               <div>
                 <p className="text-xs font-semibold text-gray-800">Dr Michael Thompson</p>
-                <p className="text-[10px] text-emerald-600">Certified protocol</p>
+                <p className="text-[10px] text-[#15803d]">Certified protocol</p>
               </div>
             </div>
           </div>
@@ -1212,9 +1257,12 @@ export function Quiz() {
         {shell(
           <div key={index} className="w-full animate-slide-in">
             <h2 className="mb-1 text-center text-[24px] font-bold leading-tight text-[#1a1a1a]">{question?.title}</h2>
-            <p className="mb-5 text-center text-[13px] leading-relaxed text-[#666]">{question?.help}</p>
+            <p className="mb-3 text-center text-[13px] leading-relaxed text-[#666]">{question?.help}</p>
+            {question?.multiple && (
+              <p className="mb-3 text-center text-[12px] font-medium text-[#15803d]">Select all that apply, then tap Continue</p>
+            )}
 
-            <div className="mt-5 flex flex-col gap-2.5" role={question?.multiple ? "group" : "radiogroup"}>
+            <div className="mt-3 flex flex-col gap-2.5" role={question?.multiple ? "group" : "radiogroup"}>
               {question?.options.map((option, i) => {
                 const active = selected.includes(option);
                 return (
@@ -1251,8 +1299,8 @@ export function Quiz() {
                 type="button"
                 onClick={advance}
                 disabled={selected.length === 0}
-                className={`mt-5 w-full rounded-xl py-3.5 text-[16px] font-semibold text-white transition-colors duration-200 ${
-                  selected.length === 0 ? "cursor-not-allowed bg-[#e8e8e8]" : "bg-[#15803d] hover:bg-[#166534]"
+                className={`mt-5 w-full rounded-xl py-3.5 text-[16px] font-semibold transition-all duration-300 ${
+                  selected.length === 0 ? "cursor-not-allowed bg-[#e8e8e8] text-[#999]" : "bg-[#15803d] text-white hover:bg-[#166534]"
                 }`}
               >
                 Continue
@@ -1325,7 +1373,7 @@ function StepTop({ onBack, percent = 100 }: { onBack: () => void; percent?: numb
   return (
     <>
       <div className="fixed inset-x-0 top-0 z-50">
-        <div className="h-1 rounded-sm bg-[#e8e8e8]">
+        <div className="h-1 rounded-sm bg-[#e5e7eb]">
           <div
             className="h-full rounded-sm bg-[#15803d] transition-all duration-300 ease-in-out"
             style={{ width: `${percent}%` }}
