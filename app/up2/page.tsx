@@ -2,7 +2,7 @@ import { UpsellShell } from "@/components/UpsellShell";
 import { CHECKOUT, PRICES, ROUTES } from "@/lib/config";
 
 export const metadata = {
-  title: "Manual del Actor — Hazla Gritar Toda la Noche",
+  title: "Performance Manual · Vireon Protocol",
   robots: { index: false, follow: false },
 };
 
@@ -10,28 +10,28 @@ export default function Up2Page() {
   return (
     <UpsellShell
       step={2}
-      notice="⭐ EXCLUSIVE ACCESS · Offer reserved for new members"
+      notice="⭐ MEMBERS ONLY · Reserved for new protocol users"
       noticeTone="blue"
-      module="Mastery Module"
+      module="Performance Module"
       status="Status: Manual Ready for Download"
-      title="WHAT IF YOU COULD MAKE HER SCREAM FOR 2 HOURS NON-STOP?"
-      intro="Having a hard erection is only 50% of the job. The Actor's Manual gives you the exact angles that activate the female nervous system, causing cascading orgasms she'll never forget."
+      title="Go Beyond Firmness — Master Your Performance"
+      intro="Firmness is the foundation. This manual adds the techniques that make the difference: timing, rhythm, and positions backed by real feedback from thousands of couples."
       preview={{
-        label: "Manual Preview",
-        items: ["📐|45° Angle", "🥁|Variable Rhythm", "⏳|3-3 Control"],
+        label: "What's Inside",
+        items: ["📐|Optimal Angles", "🎯|Rhythm Techniques", "⏳|Duration Control"],
       }}
       pillar={[
-        { icon: "🎭", title: "Porn Angles" },
-        { icon: "💥", title: "3x Orgasms" },
-        { icon: "⏳", title: "Duration +45m" },
+        { icon: "📐", title: "Best Angles" },
+        { icon: "🎯", title: "Timing" },
+        { icon: "⏳", title: "+40 min" },
       ]}
-      selection={{ title: "🔥|Yes, Add the Actor's Manual", detail: "Elite techniques · Instant Access" }}
+      selection={{ title: "📘|Yes, Add the Performance Manual", detail: "Practical techniques · Instant access" }}
       price={PRICES.up2.charged}
       buyHref={CHECKOUT.up2}
-      buyText="🔥 YES! MAKE HER EXPLODE TONIGHT →"
-      guarantee="⏳ This offer does not appear on any other page"
+      buyText="YES, ADD THE MANUAL →"
+      guarantee="⏳ This offer won't appear again"
       declineTo={ROUTES.up3}
-      declineText="No thanks, I'd rather she gets bored in bed"
+      declineText="No, thanks — I'll skip this one"
     />
   );
 }

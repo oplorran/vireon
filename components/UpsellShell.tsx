@@ -29,20 +29,6 @@ type Props = {
   declineText: string;
   /** Where "no thanks" goes when there are no UTMs. */
   declineTo: string;
-  /** Clinical verification gate (upsell 1). */
-  verification?: {
-    title: string;
-    text: string;
-    button: string;
-    verifying: string;
-    compatible: string;
-    attention: string;
-    detection: string;
-    hardness: string;
-    max: string;
-    response: string;
-    under72: string;
-  };
 };
 
 const TONES: Record<Props["noticeTone"], string> = {
@@ -70,20 +56,17 @@ export function UpsellShell(props: Props) {
     guarantee,
     declineText,
     declineTo,
-    verification,
   } = props;
 
   const router = useRouter();
   const { temUtm: hasUtm, externo } = useUtms();
   const acceptRef = useRef<HTMLButtonElement | null>(null);
 
-  /** Buttons navigate via JS, so the click delegation cannot see the href. */
   function register() {
     const plan = planFromHref(buyHref);
     if (plan) trackCheckout(plan.name, plan.value);
   }
 
-  /** With UTMs everything goes to checkout; without them we walk the funnel. */
   function accept() {
     register();
     window.location.href = externo(buyHref);
@@ -96,7 +79,6 @@ export function UpsellShell(props: Props) {
     } else router.push(declineTo);
   }
 
-  /** Auto-accept 14s in, as the original does for traffic with tracking. */
   useEffect(() => {
     if (!hasUtm) return undefined;
     const timer = setTimeout(() => acceptRef.current?.click(), 14000);
@@ -105,27 +87,11 @@ export function UpsellShell(props: Props) {
   }, [hasUtm]);
 
   return (
-    <main className="up-page relative">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/images/bg-up2prosp-portal.jpg"
-        alt=""
-        className="absolute inset-0 h-full w-full object-cover opacity-[0.12]"
-        width={1024}
-        height={1536}
-      />
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 13%, oklch(0.92 0.06 240 / 50%), transparent 36%), linear-gradient(180deg, oklch(1 0 0 / 84%), oklch(0.94 0.05 245 / 78%))",
-        }}
-      />
-
-      <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col px-4 pt-4">
+    <main className="up-page">
+      <div className="mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col px-4 pt-4">
         <header className="shrink-0">
-          <div className={`mb-2 rounded-lg border px-3 py-1.5 text-center ${TONES[noticeTone]}`}>
-            <p className="text-[10px] font-black uppercase tracking-wide">{notice}</p>
+          <div className={`mb-2 rounded-lg border px-3 py-2 text-center ${TONES[noticeTone]}`}>
+            <p className="text-[12px] font-bold uppercase tracking-wide">{notice}</p>
           </div>
 
           <div className="mb-2 flex items-center justify-between">
@@ -158,8 +124,6 @@ export function UpsellShell(props: Props) {
           <p className="mx-auto mt-3 max-w-[340px] text-[13px] font-bold leading-snug text-[color:var(--up-ink)]">
             {intro}
           </p>
-
-          {verification && <Verification gate={verification} hasUtm={hasUtm} href={externo(buyHref)} />}
 
           {preview && <Preview label={preview.label} items={preview.items} />}
 
@@ -214,7 +178,7 @@ export function UpsellShell(props: Props) {
             <button
               type="button"
               onClick={decline}
-              className="w-full bg-transparent text-[10px] font-medium text-[color:var(--up-muted)] underline"
+              className="min-h-[44px] w-full bg-transparent text-[13px] font-medium text-[color:var(--up-muted)] underline"
             >
               {declineText}
             </button>
@@ -225,74 +189,11 @@ export function UpsellShell(props: Props) {
   );
 }
 
-/** Two-phase clinical gate: verify → compatible report → auto-redirect. */
-function Verification({
-  gate,
-  hasUtm,
-  href,
-}: {
-  gate: NonNullable<Props["verification"]>;
-  hasUtm: boolean;
-  href: string;
-}) {
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
-
-  /** Same timings as the original: 1.5 s scan, then 3 s before the checkout. */
-  function verify() {
-    setBusy(true);
-    window.setTimeout(() => {
-      setBusy(false);
-      setDone(true);
-      if (hasUtm) window.setTimeout(() => (window.location.href = href), 3000);
-    }, 1500);
-  }
-
-  return (
-    <div className="mt-6 rounded-2xl border-2 border-dashed border-[color:var(--steel)]/30 bg-white/50 p-5">
-      {!done ? (
-        <div className="text-center">
-          <p className="text-[11px] font-black uppercase tracking-wider text-[color:var(--steel-deep)]">{gate.title}</p>
-          <p className="mt-2 text-[13px] font-bold text-[color:var(--up-ink)]">{gate.text}</p>
-          <button
-            type="button"
-            onClick={verify}
-            disabled={busy}
-            className="mt-4 w-full rounded-xl bg-[color:var(--steel-deep)] py-3 text-[12px] font-black uppercase tracking-widest text-white shadow-lg transition-all active:scale-95"
-          >
-            {busy ? gate.verifying : gate.button}
-          </button>
-        </div>
-      ) : (
-        <div className="up-fade text-left">
-          <div className="flex items-center gap-2 text-green-600">
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="3">
-              <path d="M5 13l4 4L19 7" />
-            </svg>
-            <p className="text-[12px] font-black uppercase">{gate.compatible}</p>
-          </div>
-          <p className="mt-2 text-[12.5px] font-medium leading-relaxed text-[color:var(--up-ink)]">
-            <span className="font-black text-red-600">{gate.attention}</span> {gate.detection}
-          </p>
-          <div className="mt-3 rounded-lg border border-green-200 bg-green-50 p-2">
-            <p className="text-[10px] font-bold leading-tight text-green-800">
-              {gate.hardness} <span className="text-[11px] font-black uppercase tracking-tighter">{gate.max}</span>
-            </p>
-            <p className="mt-1 text-[10px] font-bold leading-tight text-green-800">
-              {gate.response} <span className="text-[11px] font-black uppercase tracking-tighter">{gate.under72}</span>
-            </p>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
 /** Expandable preview rows from upsell 2. */
 const PREVIEW_DETAIL: Record<string, string> = {
-  "45° Angle": "Direct stimulation of the female G-spot.",
-  "Variable Rhythm": "The key to multiple orgasms.",
-  "3-3 Control": "Technique to last over 40 minutes.",
+  "Optimal Angles": "The angle most preferred by partners for deeper connection.",
+  "Rhythm Techniques": "How pacing creates anticipation and intensity.",
+  "Duration Control": "A breathing-based method for lasting longer.",
 };
 
 function Preview({ label, items }: { label: string; items: string[] }) {

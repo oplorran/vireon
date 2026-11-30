@@ -57,8 +57,9 @@ function stepOf(stage: Stage): number {
     case "saved":
       return 5;
     case "confirmed":
-    case "lead":
       return 10;
+    case "lead":
+      return 10.5;
     case "vsl":
       return 11;
     case "calibrated":
@@ -78,12 +79,13 @@ function stepOf(stage: Stage): number {
   }
 }
 
+/** All funnel positions in order. Progress = position / total. Never regresses. */
+const STEP_ORDER = [2, 3, 4, 5, 6, 7, 8, 9, 10, 10.5, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22];
+
 function progressOf(step: number): number {
-  for (const group of GROUPS) {
-    const at = group.indexOf(step);
-    if (at !== -1) return ((at + 1) / group.length) * 100;
-  }
-  return 100;
+  const idx = STEP_ORDER.indexOf(step);
+  if (idx < 0) return 100;
+  return Math.round(((idx + 1) / STEP_ORDER.length) * 100);
 }
 
 /** Header credibility label, by phase. */
@@ -105,9 +107,9 @@ function sectionLabel(step: number): string {
 type Ingredient = { label: string; status: "confirmed" | "selected" | "calibrated" | "pending" };
 
 const INGREDIENT_STYLE: Record<Ingredient["status"], { icon: string; color: string }> = {
-  confirmed: { icon: "✅", color: "#2a9d6f" },
-  selected: { icon: "✅", color: "#2a9d6f" },
-  calibrated: { icon: "✅", color: "#2a9d6f" },
+  confirmed: { icon: "✅", color: "#15803d" },
+  selected: { icon: "✅", color: "#15803d" },
+  calibrated: { icon: "✅", color: "#15803d" },
   pending: { icon: "🔒", color: "#aaa" },
 };
 
@@ -175,6 +177,7 @@ export function Quiz() {
   const [exitModal, setExitModal] = useState(false);
   const [vslUnlocked, setVslUnlocked] = useState(false);
   const [recipeReady, setRecipeReady] = useState(false);
+  const [maxProgress, setMaxProgress] = useState(0);
   const [leadName, setLeadName] = useState("");
   const [leadEmail, setLeadEmail] = useState("");
   const [leadError, setLeadError] = useState("");
@@ -216,8 +219,10 @@ export function Quiz() {
   useEffect(() => stopHold, [stopHold]);
 
   const step = stepOf(stage);
-  const progress = progressOf(step);
-  const withHeader = QUESTION_STEPS.includes(step);
+  const rawProgress = progressOf(step);
+  useEffect(() => { setMaxProgress((p) => Math.max(p, rawProgress)); }, [rawProgress]);
+  const progress = maxProgress;
+  const withHeader = QUESTION_STEPS.includes(Math.round(step));
 
   const save = useCallback(() => {
     try {
@@ -418,7 +423,7 @@ export function Quiz() {
       type="button"
       onClick={back}
       aria-label="Back"
-      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f5f5f5]"
+      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#f5f5f5]"
     >
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" strokeWidth="2">
         <path d="M19 12H5M12 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
@@ -446,14 +451,14 @@ export function Quiz() {
                 <span className="text-[14px] font-semibold text-[#1a1a1a]" style={{ letterSpacing: "-0.02em" }}>
                   Dr Michael Thompson
                 </span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="#2a9d6f" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="#15803d" aria-hidden="true">
                   <path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                 </svg>
               </div>
-              <span className="text-[12px] text-[#888]">{phaseLabel(step)}</span>
+              <span className="text-[12px] text-[#666]">{phaseLabel(step)}</span>
             </div>
           </div>
-          <span className="text-[12px] text-[#888]">{sectionLabel(step)}</span>
+          <span className="text-[12px] text-[#666]">{sectionLabel(step)}</span>
         </div>
         <div className="w-full px-4 py-2">
           <div className="h-1.5 overflow-hidden rounded-full bg-gray-100">
@@ -486,7 +491,7 @@ export function Quiz() {
               <h2 className="mb-1 text-center text-[24px] font-bold leading-tight text-[#1a1a1a]">
                 What is your age and weight?
               </h2>
-              <p className="mb-5 text-center text-[13px] leading-relaxed text-[#888]">
+              <p className="mb-5 text-center text-[13px] leading-relaxed text-[#666]">
                 This determines the exact baking soda concentration in your formula.
               </p>
 
@@ -497,14 +502,18 @@ export function Quiz() {
                     <button
                       key={band}
                       type="button"
-                      onClick={() => setAgeBand(band)}
+                      onClick={() => {
+                        setAgeBand(band);
+                        const mid: Record<string, number> = { "25 - 35 years": 30, "36 - 50 years": 43, "51 - 65 years": 58, "65+ years": 70 };
+                        if (mid[band]) setAge(mid[band]);
+                      }}
                       className={`flex items-center gap-3 rounded-xl border px-5 py-3.5 text-left transition-all duration-200 ${
-                        active ? "border-2 border-[#2a9d6f] bg-[#f0faf5]" : "border-[#e8e8e8]"
+                        active ? "border-2 border-[#15803d] bg-[#f0faf5]" : "border-[#e8e8e8]"
                       }`}
                     >
                       <span
                         className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 ${
-                          active ? "border-[#2a9d6f] bg-[#2a9d6f]" : "border-[#ccc]"
+                          active ? "border-[#15803d] bg-[#15803d]" : "border-[#ccc]"
                         }`}
                       >
                         {active && <span className="text-xs text-white">✓</span>}
@@ -526,8 +535,8 @@ export function Quiz() {
                     onPointerUp={stopHold}
                     onPointerLeave={stopHold}
                     onPointerCancel={stopHold}
-                    className={`flex h-12 w-12 select-none items-center justify-center rounded-full border-2 border-[#2a9d6f] text-2xl font-bold transition-all ${
-                      age <= 18 ? "cursor-not-allowed bg-[#e8e8e8] text-[#aaa]" : "bg-white text-[#2a9d6f] active:scale-90"
+                    className={`flex h-12 w-12 select-none items-center justify-center rounded-full border-2 border-[#15803d] text-2xl font-bold transition-all ${
+                      age <= 18 ? "cursor-not-allowed bg-[#e8e8e8] text-[#aaa]" : "bg-white text-[#15803d] active:scale-90"
                     }`}
                   >
                     −
@@ -545,7 +554,7 @@ export function Quiz() {
                     onPointerLeave={stopHold}
                     onPointerCancel={stopHold}
                     className={`flex h-12 w-12 select-none items-center justify-center rounded-full text-2xl font-bold transition-all ${
-                      age >= 95 ? "cursor-not-allowed bg-[#e8e8e8] text-[#aaa]" : "bg-[#2a9d6f] text-white active:scale-90"
+                      age >= 95 ? "cursor-not-allowed bg-[#e8e8e8] text-[#aaa]" : "bg-[#15803d] text-white active:scale-90"
                     }`}
                   >
                     +
@@ -564,7 +573,7 @@ export function Quiz() {
                         onClick={() => setUnit(u)}
                         aria-pressed={unit === u}
                         className={`min-w-[64px] rounded-full px-4 py-1.5 text-[13px] font-semibold transition-all ${
-                          unit === u ? "bg-[#2a9d6f] text-white shadow-sm" : "text-[#666]"
+                          unit === u ? "bg-[#15803d] text-white shadow-sm" : "text-[#666]"
                         }`}
                       >
                         {u}
@@ -581,10 +590,10 @@ export function Quiz() {
                     onPointerUp={stopHold}
                     onPointerLeave={stopHold}
                     onPointerCancel={stopHold}
-                    className={`flex h-12 w-12 select-none items-center justify-center rounded-full border-2 border-[#2a9d6f] text-2xl font-bold transition-all ${
+                    className={`flex h-12 w-12 select-none items-center justify-center rounded-full border-2 border-[#15803d] text-2xl font-bold transition-all ${
                       mostrado <= minimo
                         ? "cursor-not-allowed bg-[#e8e8e8] text-[#aaa]"
-                        : "bg-white text-[#2a9d6f] active:scale-90"
+                        : "bg-white text-[#15803d] active:scale-90"
                     }`}
                   >
                     −
@@ -611,7 +620,7 @@ export function Quiz() {
                     className={`flex h-12 w-12 select-none items-center justify-center rounded-full text-2xl font-bold transition-all ${
                       mostrado >= maximo
                         ? "cursor-not-allowed bg-[#e8e8e8] text-[#aaa]"
-                        : "bg-[#2a9d6f] text-white active:scale-90"
+                        : "bg-[#15803d] text-white active:scale-90"
                     }`}
                   >
                     +
@@ -632,7 +641,7 @@ export function Quiz() {
                 salvarResposta(2, valor);
                 advance();
               }}
-              className="w-full rounded-xl bg-[#2a9d6f] py-3.5 text-[16px] font-semibold text-white transition-colors hover:bg-[#238c5c]"
+              className="w-full rounded-xl bg-[#15803d] py-3.5 text-[16px] font-semibold text-white transition-colors hover:bg-[#166534]"
             >
               Continue
             </button>
@@ -653,24 +662,24 @@ export function Quiz() {
       <StepTop onBack={back} />
       <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 py-10 pt-16">
         <div className="mx-auto flex w-full max-w-[440px] flex-col items-center">
-          <div className="mb-5 grid h-16 w-16 place-items-center rounded-full bg-[#2a9d6f] transition-transform duration-300">
+          <div className="mb-5 grid h-16 w-16 place-items-center rounded-full bg-[#15803d] transition-transform duration-300">
             <span className="text-3xl text-white">✓</span>
           </div>
           <h2 className="mb-1 text-center text-[22px] font-bold text-[#1a1a1a]" style={{ letterSpacing: "-0.02em" }}>
             {headline}
           </h2>
-          <p className="mb-6 text-center text-[13px] text-[#888]">{subtitle}</p>
+          <p className="mb-6 text-center text-[13px] text-[#666]">{subtitle}</p>
 
           {/* The recipe card lands 600 ms after the screen, as in the original. */}
           <div className={`mb-5 w-full transition-all duration-400 ${recipeReady ? "opacity-100" : "opacity-0"}`}>
             <div className="w-full rounded-xl border border-[#e8e8e8] bg-[#f8fbf9] p-4">
               <div className="mb-3 flex items-center justify-between">
                 <span className="text-[13px] font-semibold text-[#1a1a1a]">📋 Your personalized recipe</span>
-                <span className="text-[12px] font-bold text-[#2a9d6f]">{recipePercent}%</span>
+                <span className="text-[12px] font-bold text-[#15803d]">{recipePercent}%</span>
               </div>
               <div className="mb-3 h-1.5 rounded-full bg-[#e8e8e8]">
                 <div
-                  className="h-full rounded-full bg-[#2a9d6f] transition-all duration-700"
+                  className="h-full rounded-full bg-[#15803d] transition-all duration-700"
                   style={{ width: recipeReady ? `${recipePercent}%` : "0%" }}
                 />
               </div>
@@ -702,7 +711,7 @@ export function Quiz() {
           <button
             type="button"
             onClick={advance}
-            className="w-full rounded-xl bg-[#2a9d6f] py-3.5 text-[16px] font-semibold text-white transition-colors hover:bg-[#238c5c]"
+            className="w-full rounded-xl bg-[#15803d] py-3.5 text-[16px] font-semibold text-white transition-colors hover:bg-[#166534]"
           >
             Continue
           </button>
@@ -714,9 +723,9 @@ export function Quiz() {
   if (stage.kind === "saved") {
     return transition("✅ Profile saved", "Checking your ingredients...", 25, [
       { label: "Baking soda", status: "pending" },
-      { label: "Ingredient 2", status: "pending" },
-      { label: "Ingredient 3", status: "pending" },
-      { label: "Ingredient 4", status: "pending" },
+      { label: "Lemon juice", status: "pending" },
+      { label: "Cayenne pepper", status: "pending" },
+      { label: "Turmeric", status: "pending" },
     ]);
   }
 
@@ -727,9 +736,9 @@ export function Quiz() {
       75,
       [
         { label: "Baking soda", status: "confirmed" },
-        { label: "Ingredient 2", status: "selected" },
-        { label: "Ingredient 3", status: "calibrated" },
-        { label: "Ingredient 4", status: "pending" },
+        { label: "Lemon juice", status: "selected" },
+        { label: "Cayenne pepper", status: "calibrated" },
+        { label: "Turmeric", status: "pending" },
       ],
     );
   }
@@ -737,16 +746,16 @@ export function Quiz() {
   if (stage.kind === "calibrated") {
     return transition("✅ Dose calibrated", "Your personalized protocol is ready.", 90, [
       { label: "Baking soda", status: "confirmed" },
-      { label: "Ingredient 2", status: "selected" },
-      { label: "Ingredient 3", status: "calibrated" },
-      { label: "Ingredient 4 + doses", status: "pending" },
+      { label: "Lemon juice", status: "selected" },
+      { label: "Cayenne pepper", status: "calibrated" },
+      { label: "Turmeric + doses", status: "pending" },
     ]);
   }
 
   /* ---------- Lead capture (between e10 and e11) ---------- */
   if (stage.kind === "lead") {
     const input =
-      "w-full rounded-xl border border-[#e0e0e0] bg-white px-4 py-3.5 text-[16px] text-[#1a1a1a] outline-none transition-colors placeholder:text-[#aaa] focus:border-[#2a9d6f]";
+      "w-full rounded-xl border border-[#e0e0e0] bg-white px-4 py-3.5 text-[16px] text-[#1a1a1a] outline-none transition-colors placeholder:text-[#aaa] focus:border-[#15803d]";
     return (
       <div className="min-h-screen bg-white">
         <StepTop onBack={back} percent={75} />
@@ -760,7 +769,7 @@ export function Quiz() {
               >
                 Where should we send your personalized protocol?
               </h2>
-              <p className="mb-5 mt-2 text-center text-[14px] leading-relaxed text-[#888]">
+              <p className="mb-5 mt-2 text-center text-[14px] leading-relaxed text-[#666]">
                 Your recipe is 75% ready. Save your results to watch Dr Thompson&apos;s explanation and finish your dose.
               </p>
               <form onSubmit={submitLead} noValidate className="flex w-full flex-col gap-3">
@@ -797,13 +806,13 @@ export function Quiz() {
                     onClick={() => setLeadEmail(emailSuggestion)}
                     className="text-left text-[13px] text-[#555]"
                   >
-                    Did you mean <span className="font-semibold text-[#2a9d6f] underline">{emailSuggestion}</span>?
+                    Did you mean <span className="font-semibold text-[#15803d] underline">{emailSuggestion}</span>?
                   </button>
                 )}
                 {leadError && <p className="text-[13px] text-[#c62828]">{leadError}</p>}
                 <button
                   type="submit"
-                  className="mt-1 w-full rounded-xl bg-[#2a9d6f] py-3.5 text-[16px] font-semibold text-white transition-colors hover:bg-[#238c5c]"
+                  className="mt-1 w-full rounded-xl bg-[#15803d] py-3.5 text-[16px] font-semibold text-white transition-colors hover:bg-[#166534]"
                 >
                   Save my results →
                 </button>
@@ -827,7 +836,7 @@ export function Quiz() {
               <h2 className="mt-4 text-center text-[22px] font-bold leading-tight text-[#1a1a1a]">
                 Watch this video before you continue
               </h2>
-              <p className="mb-4 mt-1 text-center text-[13px] text-[#888]">The specialist explains exactly how it works.</p>
+              <p className="mb-4 mt-1 text-center text-[13px] text-[#666]">The specialist explains exactly how it works.</p>
               <div className="mb-3 w-full">
                 <Vsl variant="quiz" />
               </div>
@@ -835,7 +844,7 @@ export function Quiz() {
                 <button
                   type="button"
                   onClick={advance}
-                  className="mt-3 w-full rounded-xl bg-[#2a9d6f] py-3.5 text-[16px] font-semibold text-white"
+                  className="mt-3 w-full rounded-xl bg-[#15803d] py-3.5 text-[16px] font-semibold text-white"
                 >
                   Continue
                 </button>
@@ -857,7 +866,7 @@ export function Quiz() {
             <>
               <DoctorBadge />
               <h2 className="mb-4 mt-4 text-center text-[24px] font-bold text-[#1a1a1a]">Your analysis result</h2>
-              <p className="mb-1 text-[13px] text-[#888]">Vascular blockage level</p>
+              <p className="mb-1 text-[13px] text-[#666]">Vascular blockage level</p>
               <p className="mb-4 text-[48px] font-extrabold text-[#c62828]">7.4</p>
 
               <div className="mb-5 w-full rounded-xl border border-[#ffcdd2] bg-[#fff5f5] p-5">
@@ -870,13 +879,13 @@ export function Quiz() {
                 <p className="mb-3 text-[14px] text-[#1a1a1a]">
                   Your symptoms match a 60% to 89% blockage of blood flow to the penis.
                 </p>
-                <p className="text-[14px] font-semibold text-[#2a9d6f]">
+                <p className="text-[14px] font-semibold text-[#15803d]">
                   💡 With the right protocol you can start dissolving those deposits and get your erections back within
                   the first few days.
                 </p>
               </div>
 
-              <div className="mb-5 w-full rounded-xl border-2 border-[#2a9d6f] bg-[#f8fbf9] p-5">
+              <div className="mb-5 w-full rounded-xl border-2 border-[#15803d] bg-[#f8fbf9] p-5">
                 <div className="mb-3 flex items-center gap-2">
                   <span className="text-lg">📋</span>
                   <h3 className="text-[16px] font-bold text-[#1a1a1a]">Your personalized recipe</h3>
@@ -884,17 +893,17 @@ export function Quiz() {
                 <div className="mb-3 flex flex-col gap-2.5">
                   {[
                     { icon: "✅", label: "Baking soda", tag: "— confirmed", dim: false },
-                    { icon: "✅", label: "Ingredient 2", tag: "— selected", dim: false },
-                    { icon: "✅", label: "Ingredient 3", tag: "— calibrated", dim: false },
-                    { icon: "🔒", label: "Ingredient 4", tag: "— pending", dim: true },
+                    { icon: "✅", label: "Lemon juice", tag: "— selected", dim: false },
+                    { icon: "✅", label: "Cayenne pepper", tag: "— calibrated", dim: false },
+                    { icon: "🔒", label: "Turmeric", tag: "— pending", dim: true },
                     { icon: "🔒", label: "Exact doses", tag: "— pending", dim: true },
                   ].map((row) => (
                     <div key={row.label} className={`flex items-center gap-2 ${row.dim ? "opacity-60" : ""}`}>
                       <span className="text-sm">{row.icon}</span>
-                      <span className={`text-[14px] font-medium ${row.dim ? "text-[#888]" : "text-[#1a1a1a]"}`}>
+                      <span className={`text-[14px] font-medium ${row.dim ? "text-[#666]" : "text-[#1a1a1a]"}`}>
                         {row.label}
                       </span>
-                      <span className={`ml-auto text-[11px] ${row.dim ? "text-[#aaa]" : "text-[#2a9d6f]"}`}>
+                      <span className={`ml-auto text-[11px] ${row.dim ? "text-[#aaa]" : "text-[#15803d]"}`}>
                         {row.tag}
                       </span>
                     </div>
@@ -917,7 +926,7 @@ export function Quiz() {
                   "Quick to prepare at home",
                 ].map((item) => (
                   <div key={item} className="flex items-center gap-2 rounded-lg bg-[#f0faf5] px-4 py-3">
-                    <span className="text-[#2a9d6f]">✅</span>
+                    <span className="text-[#15803d]">✅</span>
                     <span className="text-[14px] text-[#1a1a1a]">{item}</span>
                   </div>
                 ))}
@@ -928,7 +937,7 @@ export function Quiz() {
                 <p className="mb-2 text-[14px] italic text-[#1a1a1a]">
                   &quot;In 5 days I got morning erections back like I was 20&quot;
                 </p>
-                <p className="text-[13px] text-[#888]">Richard, 54 — Tampa</p>
+                <p className="text-[13px] text-[#666]">Richard, 54 — Tampa</p>
               </div>
             </>,
           )}
@@ -956,12 +965,12 @@ export function Quiz() {
                   ["Follow it for 30 days", "The complete protocol"],
                 ].map(([title, text], i) => (
                   <div key={title} className="flex items-start gap-3 rounded-xl border border-[#e8e8e8] bg-[#f8faf8] p-3.5">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2a9d6f] text-sm font-bold text-white">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#15803d] text-sm font-bold text-white">
                       {i + 1}
                     </div>
                     <div>
                       <p className="text-[14px] font-bold text-[#1a1a1a]">{title}</p>
-                      <p className="text-[13px] text-[#888]">{text}</p>
+                      <p className="text-[13px] text-[#666]">{text}</p>
                     </div>
                   </div>
                 ))}
@@ -973,7 +982,7 @@ export function Quiz() {
                     key={item}
                     className="flex flex-1 items-center gap-1.5 rounded-lg border border-[#d4edda] bg-[#f0faf5] px-3 py-2.5"
                   >
-                    <span className="shrink-0 text-[#2a9d6f]">✅</span>
+                    <span className="shrink-0 text-[#15803d]">✅</span>
                     <span className="text-[12px] font-semibold leading-tight text-[#1a1a1a]">{item}</span>
                   </div>
                 ))}
@@ -982,7 +991,7 @@ export function Quiz() {
               <button
                 type="button"
                 onClick={advance}
-                className="w-full rounded-xl bg-[#2a9d6f] py-3.5 text-[16px] font-semibold text-white"
+                className="w-full rounded-xl bg-[#15803d] py-3.5 text-[16px] font-semibold text-white"
               >
                 ✅ Yes, I&apos;m committed
               </button>
@@ -1027,7 +1036,7 @@ export function Quiz() {
                       />
                       <div className="flex-1">
                         <p className="text-[13px] font-semibold text-[#1a1a1a]">{who}</p>
-                        <p className="text-[12px] text-[#888]">{city}</p>
+                        <p className="text-[12px] text-[#666]">{city}</p>
                       </div>
                       <Stars />
                     </div>
@@ -1064,7 +1073,7 @@ export function Quiz() {
                 cy="70"
                 r={radius}
                 fill="none"
-                stroke="#2a9d6f"
+                stroke="#15803d"
                 strokeWidth="4"
                 strokeLinecap="round"
                 strokeDasharray={circumference}
@@ -1084,7 +1093,7 @@ export function Quiz() {
                 style={{
                   opacity: i < line ? 1 : 0,
                   transform: i < line ? "translateY(0)" : "translateY(8px)",
-                  color: i === line - 1 ? "#2a9d6f" : "#888",
+                  color: i === line - 1 ? "#15803d" : "#888",
                   fontWeight: i === line - 1 ? 600 : 400,
                 }}
               >
@@ -1120,9 +1129,9 @@ export function Quiz() {
           </div>
 
           <section className="pt-6">
-            <p className="mb-2 text-xs font-bold uppercase text-[#2a9d6f]">Your protection</p>
+            <p className="mb-2 text-xs font-bold uppercase text-[#15803d]">Your protection</p>
             <h1 className="text-[32px] font-extrabold leading-[1.06] text-[#1f252e]">
-              Try Vireon <span className="text-[#2a9d6f]">risk-free</span>
+              Try Vireon <span className="text-[#15803d]">risk-free</span>
             </h1>
             <p className="mt-3 text-base font-medium leading-relaxed text-[#64748b]">
               If the protocol is not right for you, request a full refund within 30 days. No complicated process.
@@ -1133,7 +1142,7 @@ export function Quiz() {
               aria-label="Activate 30-day guarantee"
               aria-pressed={guarantee}
               onClick={() => setGuarantee((v) => !v)}
-              className="mx-auto mt-8 flex h-44 w-44 flex-col items-center justify-center rounded-full border-[6px] border-double border-[#2a9d6f]/30 bg-[#2a9d6f]/5 text-[#2a9d6f] transition-transform active:scale-95"
+              className="mx-auto mt-8 flex h-44 w-44 flex-col items-center justify-center rounded-full border-[6px] border-double border-[#15803d]/30 bg-[#15803d]/5 text-[#15803d] transition-transform active:scale-95"
             >
               <svg
                 width="40"
@@ -1155,7 +1164,7 @@ export function Quiz() {
             <div className="mt-6 space-y-3">
               {["30 days to explore the complete protocol", "A simple refund request if it is not for you"].map((item) => (
                 <div key={item} className="flex items-start gap-3 text-sm font-semibold text-[#1f252e]">
-                  <span className="text-[#2a9d6f]">✔</span>
+                  <span className="text-[#15803d]">✔</span>
                   <span>{item}</span>
                 </div>
               ))}
@@ -1170,7 +1179,7 @@ export function Quiz() {
             >
               <span
                 className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${
-                  guarantee ? "bg-[#2a9d6f]" : "bg-[#e5e7eb]"
+                  guarantee ? "bg-[#15803d]" : "bg-[#e5e7eb]"
                 }`}
               >
                 <span
@@ -1209,9 +1218,9 @@ export function Quiz() {
 
       <div className="pt-24">
         {shell(
-          <div className="w-full">
+          <div key={index} className="w-full animate-slide-in">
             <h2 className="mb-1 text-center text-[24px] font-bold leading-tight text-[#1a1a1a]">{question?.title}</h2>
-            <p className="mb-5 text-center text-[13px] leading-relaxed text-[#888]">{question?.help}</p>
+            <p className="mb-5 text-center text-[13px] leading-relaxed text-[#666]">{question?.help}</p>
 
             <div className="mt-5 flex flex-col gap-2.5" role={question?.multiple ? "group" : "radiogroup"}>
               {question?.options.map((option, i) => {
@@ -1222,17 +1231,16 @@ export function Quiz() {
                     type="button"
                     onClick={() => answer(option)}
                     aria-pressed={active}
-                    className={`flex items-center gap-3 rounded-xl border p-4 text-left transition-all duration-200 ${
+                    className={`flex items-center gap-3 rounded-xl border px-5 py-4 text-left transition-all duration-200 active:scale-[0.97] ${
                       active
-                        ? "border-2 border-[#2a9d6f] bg-[#f0faf5]"
-                        : "border-[#e8e8e8] hover:border-[#2a9d6f] hover:bg-[#f8fbf9]"
+                        ? "border-2 border-[#15803d] bg-[#f0faf5] shadow-[0_0_0_3px_rgba(21,128,61,0.12)]"
+                        : "border-[#e0e0e0] hover:border-[#15803d]/50 hover:bg-[#f8fbf9]"
                     }`}
-                    style={{ padding: "16px 20px" }}
                   >
                     <span
-                      className={`grid h-5 w-5 shrink-0 place-items-center ${
+                      className={`grid h-5 w-5 shrink-0 place-items-center transition-all duration-200 ${
                         question.multiple ? "rounded-sm" : "rounded-full"
-                      } border-2 ${active ? "border-[#2a9d6f] bg-[#2a9d6f]" : "border-[#ccc]"}`}
+                      } border-2 ${active ? "border-[#15803d] bg-[#15803d] animate-scale-check" : "border-[#ccc]"}`}
                     >
                       {active && <span className="text-xs text-white">✓</span>}
                     </span>
@@ -1252,7 +1260,7 @@ export function Quiz() {
                 onClick={advance}
                 disabled={selected.length === 0}
                 className={`mt-5 w-full rounded-xl py-3.5 text-[16px] font-semibold text-white transition-colors duration-200 ${
-                  selected.length === 0 ? "cursor-not-allowed bg-[#e8e8e8]" : "bg-[#2a9d6f] hover:bg-[#238c5c]"
+                  selected.length === 0 ? "cursor-not-allowed bg-[#e8e8e8]" : "bg-[#15803d] hover:bg-[#166534]"
                 }`}
               >
                 Continue
@@ -1285,14 +1293,14 @@ export function Quiz() {
             <p className="mb-3 text-[14px] leading-relaxed text-[#555]">
               Your personalized protocol will be ready in under 60 seconds.
             </p>
-            <p className="mb-5 text-[13px] italic text-[#888]">
+            <p className="mb-5 text-[13px] italic text-[#666]">
               Crystallized deposits won&apos;t go away on their own. Every day without the protocol makes the blockage
               worse.
             </p>
             <button
               type="button"
               onClick={modalContinue}
-              className="w-full rounded-xl bg-[#2a9d6f] py-3.5 text-[16px] font-semibold text-white transition-colors hover:bg-[#238c5c]"
+              className="w-full rounded-xl bg-[#15803d] py-3.5 text-[16px] font-semibold text-white transition-colors hover:bg-[#166534]"
             >
               Continue my analysis →
             </button>
@@ -1309,7 +1317,7 @@ export function Quiz() {
               <p className="mb-4 text-center text-[14px] font-medium text-[#1a1a1a]">{toast.message}</p>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#e8e8e8]">
                 <div
-                  className="h-full rounded-full bg-[#2a9d6f] transition-all duration-100 ease-linear"
+                  className="h-full rounded-full bg-[#15803d] transition-all duration-100 ease-linear"
                   style={{ width: `${percent}%` }}
                 />
               </div>
@@ -1327,7 +1335,7 @@ function StepTop({ onBack, percent = 100 }: { onBack: () => void; percent?: numb
       <div className="fixed inset-x-0 top-0 z-50">
         <div className="h-1 rounded-sm bg-[#e8e8e8]">
           <div
-            className="h-full rounded-sm bg-[#2a9d6f] transition-all duration-300 ease-in-out"
+            className="h-full rounded-sm bg-[#15803d] transition-all duration-300 ease-in-out"
             style={{ width: `${percent}%` }}
           />
         </div>
@@ -1335,7 +1343,7 @@ function StepTop({ onBack, percent = 100 }: { onBack: () => void; percent?: numb
       <button
         type="button"
         onClick={onBack}
-        className="fixed left-3 top-3 z-50 flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-md"
+        className="fixed left-3 top-3 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-md"
         aria-label="Back"
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" strokeWidth="2">
@@ -1362,7 +1370,7 @@ function StepBottom({
           type="button"
           onClick={onClick}
           disabled={disabled}
-          className="w-full rounded-xl bg-[#2a9d6f] py-3.5 text-[16px] font-semibold text-white transition-colors hover:bg-[#238c5c] disabled:opacity-50"
+          className="w-full rounded-xl bg-[#15803d] py-3.5 text-[16px] font-semibold text-white transition-colors hover:bg-[#166534] disabled:opacity-50"
         >
           {label}
         </button>

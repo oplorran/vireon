@@ -5,24 +5,24 @@ import { useState } from "react";
 const STEPS = [
   { title: "Check your email", text: "We sent your access to the email used at checkout. It arrives within minutes." },
   {
-    title: "Look in Spam / Promotions",
-    text: 'If you don\'t see it, search for "Dr. Carlos Jaramillo" and mark it as "Not spam".',
+    title: "Check Spam / Promotions",
+    text: 'If you don\'t see it, search for "Vireon Protocol" and move it to your inbox.',
   },
   { title: "Save your access", text: "Add our email to your contacts so you receive every update." },
 ];
 
 const FAQ = [
   {
-    q: "I didn't get the email, what now?",
-    a: "Check Spam and Promotions. If it hasn't arrived in 30 minutes, email us and we resend your access immediately.",
+    q: "I didn't get the email?",
+    a: "Check Spam and Promotions. If it hasn't arrived in 30 minutes, reply to this page's support link and we'll resend immediately.",
   },
   {
-    q: "Is this a recurring charge?",
-    a: "Exclusive contents are clearly disclosed at checkout. If you want to cancel, email us and we do it the same day.",
+    q: "Is this a subscription?",
+    a: "No. It's a one-time payment. There are no recurring charges.",
   },
   {
-    q: "How does the refund work?",
-    a: "It is automatic — you don't need to request it. The amount returns to your card within up to 30 days. Email us if you want it sooner.",
+    q: "How do I request a refund?",
+    a: "Email us at support@vireonmax.com within 30 days and we process it, no questions asked.",
   },
 ];
 
@@ -78,23 +78,6 @@ export function Thanks() {
           </ul>
         </section>
 
-        <section className="ty-soft ty-refund">
-          <h2>🛡️ Automatic refund within 30 days</h2>
-          <p className="ty-body">
-            You don&apos;t have to do anything: the amount of the exclusive contents is automatically refunded to your
-            card within up to 30 days. The refund is already scheduled and will appear on your statement as a credit from
-            the same payment processor.
-          </p>
-        </section>
-
-        <section className="ty-soft ty-warn">
-          <h2>⚠️ Important before opening a dispute</h2>
-          <p className="ty-body">
-            A bank dispute can block your access to the program and takes up to 90 days. By email we resolve any refund
-            far faster, with no bureaucracy.
-          </p>
-        </section>
-
         <section className="ty-card ty-card-pad">
           <h2>Frequently asked questions</h2>
           <div style={{ marginTop: "12px" }} className="ty-faq">
@@ -120,7 +103,7 @@ export function Thanks() {
           </div>
         </section>
 
-        <p className="ty-foot">Official support · Reply within 24 business hours</p>
+        <p className="ty-foot">Need help? support@vireonmax.com · We reply within 24 hours</p>
       </div>
     </main>
   );

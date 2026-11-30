@@ -43,14 +43,14 @@
 
   /* ---------- Upsell pages (steel / metallic look from the original) ---------- */
   .up-page {
-    --steel: oklch(0.55 0.18 250);
-    --steel-soft: oklch(0.94 0.04 240);
-    --steel-deep: oklch(0.38 0.16 252);
-    --up-ink: oklch(0.18 0.04 252);
-    --up-muted: oklch(0.48 0.04 250);
+    --steel: #15803d;
+    --steel-soft: #dcfce7;
+    --steel-deep: #14532d;
+    --up-ink: #0c1512;
+    --up-muted: #555;
     min-height: 100dvh;
     color: var(--up-ink);
-    background: linear-gradient(180deg, oklch(0.995 0.01 240), oklch(0.9 0.05 245));
+    background: linear-gradient(180deg, #f8faf9, #ecfdf5);
     font-family: inherit;
     padding-bottom: 120px;
   }
@@ -65,9 +65,9 @@
   }
 
   .up-shell {
-    border: 1px solid oklch(0.7 0.1 250 / 26%);
-    background: linear-gradient(180deg, oklch(1 0 0 / 84%), oklch(0.97 0.04 240 / 70%));
-    box-shadow: 0 24px 64px -34px oklch(0.4 0.16 252 / 48%);
+    border: 1px solid rgba(21, 128, 61, 0.18);
+    background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(240,253,244,0.75));
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06), 0 16px 40px rgba(0,0,0,0.08);
     backdrop-filter: blur(18px);
   }
 
@@ -169,19 +169,18 @@
 
   /* ---------- Upsell 3 (own page markup, same steel tokens) ---------- */
   .up3-page {
-    --steel: oklch(0.55 0.18 250);
-    --steel-soft: oklch(0.94 0.04 240);
-    --steel-deep: oklch(0.38 0.16 252);
-    --ink: oklch(0.18 0.04 252);
-    --muted: oklch(0.48 0.04 250);
+    --steel: #15803d;
+    --steel-soft: #dcfce7;
+    --steel-deep: #14532d;
+    --ink: #0c1512;
+    --muted: #555;
     min-height: 100vh;
     min-height: 100dvh;
     padding: 16px 16px 120px;
     color: var(--ink);
     background:
-      radial-gradient(circle at 50% 13%, oklch(0.92 0.06 240 / 50%), transparent 36%),
-      linear-gradient(180deg, oklch(1 0 0 / 84%), oklch(0.94 0.05 245 / 78%)),
-      linear-gradient(180deg, oklch(0.995 0.01 240), oklch(0.9 0.05 245));
+      radial-gradient(circle at 50% 13%, rgba(220,252,231,0.5), transparent 36%),
+      linear-gradient(180deg, #f8faf9, #ecfdf5);
   }
 
   .up3-container {
@@ -262,9 +261,9 @@
     padding: 24px;
     border-radius: 22px;
     text-align: center;
-    border: 1px solid oklch(0.7 0.1 250 / 26%);
-    background: linear-gradient(180deg, oklch(1 0 0 / 84%), oklch(0.97 0.04 240 / 70%));
-    box-shadow: 0 24px 64px -34px oklch(0.4 0.16 252 / 48%);
+    border: 1px solid rgba(21, 128, 61, 0.18);
+    background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(240,253,244,0.75));
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06), 0 16px 40px rgba(0,0,0,0.08);
     backdrop-filter: blur(18px);
     animation: up-fade 0.43s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
@@ -955,10 +954,10 @@
 
   /* ---------- Thank you page (gold) ---------- */
   .ty {
-    --gold: #c9a227;
-    --gold-soft: #f2d680;
+    --brand: #15803d;
+    --brand-soft: #dcfce7;
     min-height: 100dvh;
-    background: linear-gradient(180deg, #fbf8f1, #f1eadb);
+    background: linear-gradient(180deg, #f8faf9, #f0f4f2);
     color: #1a1a1a;
     padding: 32px 0;
   }
@@ -971,9 +970,9 @@
   }
 
   .ty-card {
-    border: 1px solid rgba(201, 162, 39, 0.28);
+    border: 1px solid rgba(21, 128, 61, 0.15);
     background: #fff;
-    box-shadow: 0 18px 48px -30px rgba(90, 70, 10, 0.45);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06), 0 12px 32px rgba(0,0,0,0.06);
     border-radius: 22px;
   }
 
@@ -983,8 +982,8 @@
   }
 
   .ty-gold {
-    background: linear-gradient(135deg, #c9a227, #f2d680 55%, #c9a227);
-    color: #221b05;
+    background: #15803d;
+    color: #fff;
   }
 
   .ty-fade {
@@ -1014,7 +1013,7 @@
 
   .ty-badge {
     margin: 0;
-    color: #8a6d0b;
+    color: #15803d;
     font-size: 10px;
     font-weight: 900;
     letter-spacing: 0.28em;
@@ -1048,6 +1047,8 @@
     font-weight: 900;
     letter-spacing: 0.04em;
     text-transform: uppercase;
+    background: #15803d;
+    border-color: #15803d;
   }
 
   .ty-step {
@@ -1096,7 +1097,7 @@
   }
 
   .ty-gold-line {
-    border-left: 4px solid #c9a227;
+    border-left: 4px solid #15803d;
   }
 
   .ty-card ul {
@@ -1115,7 +1116,7 @@
   }
 
   .ty-mark {
-    color: #c9a227;
+    color: #15803d;
   }
 
   .ty-soft {
@@ -1124,33 +1125,6 @@
     border-radius: 22px;
   }
 
-  .ty-refund {
-    border: 1px solid rgba(5, 150, 105, 0.3);
-    background: #ecfdf5;
-  }
-
-  .ty-refund h2,
-  .ty-refund p {
-    color: #064e3b;
-  }
-
-  .ty-refund p {
-    color: rgba(6, 78, 59, 0.8);
-  }
-
-  .ty-warn {
-    border: 1px solid rgba(245, 158, 11, 0.4);
-    background: #fffbeb;
-  }
-
-  .ty-warn h2,
-  .ty-warn p {
-    color: #78350f;
-  }
-
-  .ty-warn p {
-    color: rgba(120, 53, 15, 0.8);
-  }
 
   .ty-faq button {
     width: 100%;
@@ -1239,6 +1213,22 @@
   .app-btn-danger {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-danger/30 bg-danger/10 px-5 text-sm font-semibold text-danger transition hover:bg-danger/20 disabled:cursor-not-allowed disabled:opacity-50;
   }
+}
+
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.animate-slide-in {
+  animation: slide-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up {
+  animation: fade-up 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
