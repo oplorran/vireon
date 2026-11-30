@@ -37,14 +37,6 @@ const Q = (id: string) => QUESTIONS.findIndex((q) => q.id === id);
 /** Steps that carry the full assessment header (e2–e4, e6–e9, e12–e16). */
 const QUESTION_STEPS = [2, 3, 4, 6, 7, 8, 9, 12, 13, 14, 15, 16];
 
-/** Pipeline groups, exactly as in the original progress math. */
-const GROUPS = [
-  [2, 3, 4],
-  [6, 7, 8, 9],
-  [12, 13, 14, 15, 16],
-  [23],
-];
-
 /** 1-based funnel position of each question index (e3, e4, e6–e9, e12–e16). */
 const STEP_OF_QUESTION = [3, 4, 6, 7, 8, 9, 12, 13, 14, 15, 16];
 
@@ -110,7 +102,7 @@ const INGREDIENT_STYLE: Record<Ingredient["status"], { icon: string; color: stri
   confirmed: { icon: "✅", color: "#15803d" },
   selected: { icon: "✅", color: "#15803d" },
   calibrated: { icon: "✅", color: "#15803d" },
-  pending: { icon: "🔒", color: "#aaa" },
+  pending: { icon: "🔒", color: "#777" },
 };
 
 /** Same storage contract as the original funnel: numeric step keys. */
@@ -536,7 +528,7 @@ export function Quiz() {
                     onPointerLeave={stopHold}
                     onPointerCancel={stopHold}
                     className={`flex h-12 w-12 select-none items-center justify-center rounded-full border-2 border-[#15803d] text-2xl font-bold transition-all ${
-                      age <= 18 ? "cursor-not-allowed bg-[#e8e8e8] text-[#aaa]" : "bg-white text-[#15803d] active:scale-90"
+                      age <= 18 ? "cursor-not-allowed bg-[#e8e8e8] text-[#777]" : "bg-white text-[#15803d] active:scale-90"
                     }`}
                   >
                     −
@@ -554,7 +546,7 @@ export function Quiz() {
                     onPointerLeave={stopHold}
                     onPointerCancel={stopHold}
                     className={`flex h-12 w-12 select-none items-center justify-center rounded-full text-2xl font-bold transition-all ${
-                      age >= 95 ? "cursor-not-allowed bg-[#e8e8e8] text-[#aaa]" : "bg-[#15803d] text-white active:scale-90"
+                      age >= 95 ? "cursor-not-allowed bg-[#e8e8e8] text-[#777]" : "bg-[#15803d] text-white active:scale-90"
                     }`}
                   >
                     +
@@ -592,7 +584,7 @@ export function Quiz() {
                     onPointerCancel={stopHold}
                     className={`flex h-12 w-12 select-none items-center justify-center rounded-full border-2 border-[#15803d] text-2xl font-bold transition-all ${
                       mostrado <= minimo
-                        ? "cursor-not-allowed bg-[#e8e8e8] text-[#aaa]"
+                        ? "cursor-not-allowed bg-[#e8e8e8] text-[#777]"
                         : "bg-white text-[#15803d] active:scale-90"
                     }`}
                   >
@@ -619,7 +611,7 @@ export function Quiz() {
                     onPointerCancel={stopHold}
                     className={`flex h-12 w-12 select-none items-center justify-center rounded-full text-2xl font-bold transition-all ${
                       mostrado >= maximo
-                        ? "cursor-not-allowed bg-[#e8e8e8] text-[#aaa]"
+                        ? "cursor-not-allowed bg-[#e8e8e8] text-[#777]"
                         : "bg-[#15803d] text-white active:scale-90"
                     }`}
                   >
@@ -755,7 +747,7 @@ export function Quiz() {
   /* ---------- Lead capture (between e10 and e11) ---------- */
   if (stage.kind === "lead") {
     const input =
-      "w-full rounded-xl border border-[#e0e0e0] bg-white px-4 py-3.5 text-[16px] text-[#1a1a1a] outline-none transition-colors placeholder:text-[#aaa] focus:border-[#15803d]";
+      "w-full rounded-xl border border-[#e0e0e0] bg-white px-4 py-3.5 text-[16px] text-[#1a1a1a] outline-none transition-colors placeholder:text-[#777] focus:border-[#15803d]";
     return (
       <div className="min-h-screen bg-white">
         <StepTop onBack={back} percent={75} />
@@ -817,7 +809,7 @@ export function Quiz() {
                   Save my results →
                 </button>
               </form>
-              <p className="mt-4 text-center text-[12px] text-[#999]">🔒 100% private. We never share your email.</p>
+              <p className="mt-4 text-center text-[12px] text-[#777]">🔒 100% private. We never share your email.</p>
             </>,
           )}
         </div>
@@ -903,7 +895,7 @@ export function Quiz() {
                       <span className={`text-[14px] font-medium ${row.dim ? "text-[#666]" : "text-[#1a1a1a]"}`}>
                         {row.label}
                       </span>
-                      <span className={`ml-auto text-[11px] ${row.dim ? "text-[#aaa]" : "text-[#15803d]"}`}>
+                      <span className={`ml-auto text-[11px] ${row.dim ? "text-[#777]" : "text-[#15803d]"}`}>
                         {row.tag}
                       </span>
                     </div>
