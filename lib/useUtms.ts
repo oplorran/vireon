@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { adoptFromUrl, withLead } from "@/lib/lead";
 
 const CHAVE = "app_utms";
 
@@ -62,6 +63,7 @@ export function useUtms() {
   const [temUtm, setTemUtm] = useState(false);
 
   useEffect(() => {
+    adoptFromUrl();
     const atuais = daUrl();
     if (Object.keys(atuais).length) {
       try {
@@ -81,7 +83,7 @@ export function useUtms() {
     return `${rota}${window.location.search}${window.location.hash}`;
   }, []);
 
-  /** External link (checkout) with the tracking parameters appended. */
+  /** External link (checkout) with the tracking parameters and the lead appended. */
   const externo = useCallback((url: string) => {
     if (typeof window === "undefined") return url;
     let destino = url;
@@ -91,14 +93,14 @@ export function useUtms() {
     todos.forEach((valor, chave) => {
       guardado[chave] = valor;
     });
-    if (!Object.keys(guardado).length) return destino;
+    if (!Object.keys(guardado).length) return withLead(destino);
     try {
       const alvo = new URL(destino);
       for (const [chave, valor] of Object.entries(guardado)) {
-        if (chave === CHAVE_PRODUTO) continue;
+        if (chave === CHAVE_PRODUTO || chave === "vid" || chave === "open") continue;
         if (!alvo.searchParams.has(chave)) alvo.searchParams.set(chave, valor);
       }
-      return alvo.toString();
+      return withLead(alvo.toString());
     } catch {
       return destino;
     }

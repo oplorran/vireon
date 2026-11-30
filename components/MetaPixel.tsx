@@ -4,12 +4,14 @@ import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { FB_PIXEL_ID, pageview, planFromHref, track, trackCheckout, trackPurchase } from "@/lib/pixel";
+import { sendLead, withLead } from "@/lib/lead";
 
 /**
  * Injects the Meta Pixel and drives the funnel events:
  * `PageView` on route change, `Lead` on the offer, `InitiateCheckout` on any
  * checkout click (delegated, so every button is covered) and `Purchase` on
- * `/thanks`.
+ * `/thanks`. The same click delegation stamps the lead on the checkout URL
+ * and records the checkout step for abandonment recovery.
  */
 export function MetaPixel() {
   const pathname = usePathname();
@@ -34,7 +36,12 @@ export function MetaPixel() {
       const anchor = target.closest("a[href]");
       if (!(anchor instanceof HTMLAnchorElement)) return;
       const plan = planFromHref(anchor.href);
-      if (plan) trackCheckout(plan.name, plan.value);
+      if (!plan) return;
+      trackCheckout(plan.name, plan.value);
+      // Hrefs rendered before the lead existed get it now; the click's
+      // default navigation reads the updated href.
+      anchor.href = withLead(anchor.href);
+      if (plan.front) sendLead("checkout", { plan: plan.front });
     }
 
     document.addEventListener("click", onClick, true);

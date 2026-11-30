@@ -68,17 +68,18 @@ export function trackCheckout(contentName: string, value: number) {
   });
 }
 
-type Plan = { href: string; name: string; value: number };
+/** `front` marks the entry offers, the only ones that start checkout recovery. */
+type Plan = { href: string; name: string; value: number; front?: "complete" | "essential" | "discount" };
 
 /** Checkout destinations mapped to the plan they sell. */
 export function checkoutPlans(): Plan[] {
   return [
-    { href: CHECKOUT.complete, name: "Vireon Complete", value: PRICES.complete.charged },
-    { href: CHECKOUT.essential, name: "Vireon Essential", value: PRICES.essential.charged },
+    { href: CHECKOUT.complete, name: "Vireon Complete", value: PRICES.complete.charged, front: "complete" },
+    { href: CHECKOUT.essential, name: "Vireon Essential", value: PRICES.essential.charged, front: "essential" },
     { href: CHECKOUT.up1, name: "Upsell 1 · 7-Day Accelerator", value: PRICES.up1.charged },
     { href: CHECKOUT.up2, name: "Upsell 2 · Actor's Manual", value: PRICES.up2.charged },
     { href: CHECKOUT.up3, name: "Upsell 3 · Growth Method", value: PRICES.up3.charged },
-    { href: CHECKOUT.discount, name: "Discounted Complete", value: 11.9 },
+    { href: CHECKOUT.discount, name: "Discounted Complete", value: 11.9, front: "discount" },
   ];
 }
 

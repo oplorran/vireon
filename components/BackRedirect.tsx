@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CHECKOUT, PRICES, ROUTES } from "@/lib/config";
 import { usd } from "@/lib/formato";
+import { withLead } from "@/lib/lead";
 
 const CHAVE_EXPIRA = "vireon_back_expires";
 const DEZ_MINUTOS = 10 * 60 * 1000;
@@ -16,7 +17,7 @@ function comParametros(url: string): string {
     new URLSearchParams(window.location.search).forEach((valor, chave) => {
       if (!destino.searchParams.has(chave)) destino.searchParams.set(chave, valor);
     });
-    return destino.toString();
+    return withLead(destino.toString());
   } catch {
     return url;
   }

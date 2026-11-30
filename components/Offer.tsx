@@ -212,11 +212,14 @@ export function Offer() {
   /**
    * The pitch opens when the VSL ends — not on a blind 233 s timer, which
    * fires even when the player never starts (autoplay blocked on mobile).
-   * A returning visitor (cookie) and a short safety timer cover the rest.
+   * A returning visitor (cookie or recovery link) and a short safety timer cover the rest.
    */
   useEffect(() => {
     try {
-      const already = document.cookie.split(";").some((c) => c.trim() === "vireon_pitch=1");
+      // `open=1` comes from recovery emails: the lead already watched the VSL.
+      const already =
+        document.cookie.split(";").some((c) => c.trim() === "vireon_pitch=1") ||
+        new URLSearchParams(window.location.search).get("open") === "1";
       setSaved(readSaved());
       setChecked(true);
       if (already) {

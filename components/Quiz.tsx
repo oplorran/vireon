@@ -7,6 +7,7 @@ import { Vsl } from "@/components/Vsl";
 import { DoctorBadge, Stars } from "@/components/Identidade";
 import { ROUTES, VSL } from "@/lib/config";
 import { useUtms } from "@/lib/useUtms";
+import { getLead, saveLead, sendLead, visitorId } from "@/lib/lead";
 
 /**
  * Original step order (e1–e23):
@@ -15,12 +16,14 @@ import { useUtms } from "@/lib/useUtms";
  *  e11 VSL · e12 tried · e13 goal · e14 sleep · e15 water · e16 routine
  *  e17 dose calibrated · e18 analysis · e19 how to use · e20 stories
  *  e21 loading · e22 guarantee · e23 offer
+ * Plus our own lead capture (name + email) between e10 and e11.
  */
 type Stage =
   | { kind: "age" }
   | { kind: "question"; index: number }
   | { kind: "saved" }
   | { kind: "confirmed" }
+  | { kind: "lead" }
   | { kind: "vsl" }
   | { kind: "calibrated" }
   | { kind: "analysis" }
@@ -54,6 +57,7 @@ function stepOf(stage: Stage): number {
     case "saved":
       return 5;
     case "confirmed":
+    case "lead":
       return 10;
     case "vsl":
       return 11;
@@ -121,6 +125,40 @@ function salvarResposta(passo: number, valor: string | string[]) {
   }
 }
 
+/** Common mobile typos in the domain; a wrong domain loses the lead for good. */
+const DOMAIN_FIXES: Record<string, string> = {
+  "gmial.com": "gmail.com",
+  "gmal.com": "gmail.com",
+  "gmai.com": "gmail.com",
+  "gamil.com": "gmail.com",
+  "gnail.com": "gmail.com",
+  "gmail.co": "gmail.com",
+  "gmail.con": "gmail.com",
+  "gmail.cm": "gmail.com",
+  "hotmial.com": "hotmail.com",
+  "hotmal.com": "hotmail.com",
+  "hotmail.co": "hotmail.com",
+  "hotmail.con": "hotmail.com",
+  "yahooo.com": "yahoo.com",
+  "yaho.com": "yahoo.com",
+  "yahoo.co": "yahoo.com",
+  "yahoo.con": "yahoo.com",
+  "outlok.com": "outlook.com",
+  "outlook.co": "outlook.com",
+  "iclod.com": "icloud.com",
+  "icloud.co": "icloud.com",
+  "icloud.con": "icloud.com",
+  "aol.co": "aol.com",
+};
+
+function suggestEmail(value: string): string | null {
+  const email = value.trim().toLowerCase();
+  const at = email.lastIndexOf("@");
+  if (at < 1) return null;
+  const fix = DOMAIN_FIXES[email.slice(at + 1)];
+  return fix ? `${email.slice(0, at + 1)}${fix}` : null;
+}
+
 export function Quiz() {
   const router = useRouter();
   const { interno } = useUtms();
@@ -137,6 +175,17 @@ export function Quiz() {
   const [exitModal, setExitModal] = useState(false);
   const [vslUnlocked, setVslUnlocked] = useState(false);
   const [recipeReady, setRecipeReady] = useState(false);
+  const [leadName, setLeadName] = useState("");
+  const [leadEmail, setLeadEmail] = useState("");
+  const [leadError, setLeadError] = useState("");
+
+  /** Creates the visitor id on the first quiz view and restores a saved lead. */
+  useEffect(() => {
+    visitorId();
+    const saved = getLead();
+    if (saved.email) setLeadEmail(saved.email);
+    if (saved.name) setLeadName(saved.name);
+  }, []);
 
   const index = stage.kind === "question" ? stage.index : -1;
   const question = index >= 0 ? QUESTIONS[index] : null;
@@ -178,6 +227,16 @@ export function Quiz() {
     }
   }, [answers, ageBand, age, weight, unit]);
 
+  /** Quiz payload stored with the lead (answers by question id + age/weight). */
+  const quizPayload = useCallback(
+    () => ({
+      quiz_answers: { ...answers, ageBand, age, weight, unit },
+      age_band: ageBand ?? String(age),
+      weight: `${Math.round(unit === "lb" ? weight * 2.20462 : weight)} ${unit}`,
+    }),
+    [answers, ageBand, age, weight, unit],
+  );
+
   const goOffer = useCallback(() => {
     save();
     try {
@@ -185,8 +244,9 @@ export function Quiz() {
     } catch {
       /* private mode */
     }
+    sendLead("quiz_completed", quizPayload());
     router.push(interno(ROUTES.offer));
-  }, [save, router, interno]);
+  }, [save, router, interno, quizPayload]);
 
   const advance = useCallback(() => {
     setStage((current) => {
@@ -202,8 +262,9 @@ export function Quiz() {
       }
       // e5 → e6 (baking soda)
       if (current.kind === "saved") return { kind: "question", index: Q("baking_soda") };
-      // e10 → e11 (VSL)
-      if (current.kind === "confirmed") return { kind: "vsl" };
+      // e10 → lead capture → e11 (VSL)
+      if (current.kind === "confirmed") return { kind: "lead" };
+      if (current.kind === "lead") return { kind: "vsl" };
       // e11 → e12 (tried)
       if (current.kind === "vsl") return { kind: "question", index: Q("tried") };
       if (current.kind === "calibrated") return { kind: "analysis" };
@@ -226,7 +287,8 @@ export function Quiz() {
       }
       if (current.kind === "saved") return { kind: "question", index: Q("duration") };
       if (current.kind === "confirmed") return { kind: "question", index: Q("allergy") };
-      if (current.kind === "vsl") return { kind: "confirmed" };
+      if (current.kind === "lead") return { kind: "confirmed" };
+      if (current.kind === "vsl") return { kind: "lead" };
       if (current.kind === "calibrated") return { kind: "question", index: QUESTIONS.length - 1 };
       if (current.kind === "analysis") return { kind: "calibrated" };
       if (current.kind === "howto") return { kind: "analysis" };
@@ -325,6 +387,25 @@ export function Quiz() {
 
   function modalContinue() {
     setExitModal(false);
+    advance();
+  }
+
+  const emailSuggestion = suggestEmail(leadEmail);
+
+  function submitLead(e: React.FormEvent) {
+    e.preventDefault();
+    const name = leadName.trim();
+    const email = leadEmail.trim().toLowerCase();
+    if (name.length < 2) {
+      setLeadError("Please enter your first name.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,24}$/.test(email)) {
+      setLeadError("Please enter a valid email address.");
+      return;
+    }
+    saveLead(email, name);
+    sendLead("lead", quizPayload());
     advance();
   }
 
@@ -660,6 +741,79 @@ export function Quiz() {
       { label: "Ingredient 3", status: "calibrated" },
       { label: "Ingredient 4 + doses", status: "pending" },
     ]);
+  }
+
+  /* ---------- Lead capture (between e10 and e11) ---------- */
+  if (stage.kind === "lead") {
+    const input =
+      "w-full rounded-xl border border-[#e0e0e0] bg-white px-4 py-3.5 text-[16px] text-[#1a1a1a] outline-none transition-colors placeholder:text-[#aaa] focus:border-[#2a9d6f]";
+    return (
+      <div className="min-h-screen bg-white">
+        <StepTop onBack={back} percent={75} />
+        <div className="pb-10 pt-14">
+          {shell(
+            <>
+              <DoctorBadge />
+              <h2
+                className="mt-4 text-center text-[22px] font-bold leading-tight text-[#1a1a1a]"
+                style={{ letterSpacing: "-0.02em" }}
+              >
+                Where should we send your personalized protocol?
+              </h2>
+              <p className="mb-5 mt-2 text-center text-[14px] leading-relaxed text-[#888]">
+                Your recipe is 75% ready. Save your results to watch Dr Thompson&apos;s explanation and finish your dose.
+              </p>
+              <form onSubmit={submitLead} noValidate className="flex w-full flex-col gap-3">
+                <input
+                  type="text"
+                  name="name"
+                  autoComplete="given-name"
+                  placeholder="Your first name"
+                  value={leadName}
+                  onChange={(e) => {
+                    setLeadName(e.target.value);
+                    setLeadError("");
+                  }}
+                  className={input}
+                />
+                <input
+                  type="email"
+                  name="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  placeholder="Your best email"
+                  value={leadEmail}
+                  onChange={(e) => {
+                    setLeadEmail(e.target.value);
+                    setLeadError("");
+                  }}
+                  className={input}
+                />
+                {emailSuggestion && (
+                  <button
+                    type="button"
+                    onClick={() => setLeadEmail(emailSuggestion)}
+                    className="text-left text-[13px] text-[#555]"
+                  >
+                    Did you mean <span className="font-semibold text-[#2a9d6f] underline">{emailSuggestion}</span>?
+                  </button>
+                )}
+                {leadError && <p className="text-[13px] text-[#c62828]">{leadError}</p>}
+                <button
+                  type="submit"
+                  className="mt-1 w-full rounded-xl bg-[#2a9d6f] py-3.5 text-[16px] font-semibold text-white transition-colors hover:bg-[#238c5c]"
+                >
+                  Save my results →
+                </button>
+              </form>
+              <p className="mt-4 text-center text-[12px] text-[#999]">🔒 100% private. We never share your email.</p>
+            </>,
+          )}
+        </div>
+      </div>
+    );
   }
 
   /* ---------- VSL (e11) ---------- */

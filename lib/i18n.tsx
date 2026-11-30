@@ -528,6 +528,7 @@ const EN: Record<string, string> = {
   "admin.nav.content": "Content",
   "admin.nav.notices": "Notices",
   "admin.nav.settings": "Settings",
+  "admin.nav.emails": "Emails",
 
   /* ---------------------------- Dashboard ---------------------------- */
   "admin.home.title": "Home",
@@ -1265,6 +1266,7 @@ const PT: Record<string, string> = {
   "admin.nav.content": "Conteúdo",
   "admin.nav.notices": "Avisos",
   "admin.nav.settings": "Ajustes",
+  "admin.nav.emails": "E-mails",
 
   "admin.home.title": "Início",
   "admin.home.sub": "Atalhos para o que você usa no dia a dia.",
@@ -1995,6 +1997,7 @@ const ES: Record<string, string> = {
   "admin.nav.content": "Contenido",
   "admin.nav.notices": "Avisos",
   "admin.nav.settings": "Ajustes",
+  "admin.nav.emails": "Correos",
 
   "admin.home.title": "Inicio",
   "admin.home.sub": "Atajos para lo que usas cada día.",
