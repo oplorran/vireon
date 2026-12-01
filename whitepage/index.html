@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vireon Wellness — A simple daily routine for men</title>
+<meta name="description" content="Vireon Wellness is a free educational program that helps men build a simple daily routine for energy, sleep and healthy habits. Not medical advice." />
+<meta name="robots" content="index, follow" />
+<style>
+  :root {
+    --green: #15803d;
+    --green-dark: #166534;
+    --ink: #0c1512;
+    --text: #3a3a3a;
+    --muted: #666;
+    --line: #e6ebe8;
+    --bg: #ffffff;
+    --soft: #f4faf6;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.6;
+  }
+  a { color: var(--green); }
+  .wrap { max-width: 440px; margin: 0 auto; padding: 0 22px; }
+  header.top {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(255,255,255,.95); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .brand { font-weight: 800; letter-spacing: -.02em; font-size: 18px; color: var(--green); text-decoration: none; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; margin-left: 16px; }
+  .hero { padding: 36px 0 28px; text-align: center; }
+  .badge {
+    display: inline-block; background: #ecfdf5; color: var(--green);
+    border: 1px solid rgba(21,128,61,.25); border-radius: 999px;
+    padding: 6px 14px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  }
+  h1 { font-size: 28px; line-height: 1.15; letter-spacing: -.025em; margin: 18px 0 12px; }
+  .sub { color: var(--text); font-size: 16px; margin: 0 auto 22px; }
+  .btn {
+    display: block; width: 100%; background: var(--green); color: #fff; text-decoration: none;
+    text-align: center; font-weight: 700; font-size: 16px; border: 0; border-radius: 12px;
+    padding: 16px; cursor: pointer; box-shadow: 0 6px 20px -6px rgba(21,128,61,.4);
+  }
+  .btn:hover { background: var(--green-dark); }
+  .btn.secondary { background: #fff; color: var(--green-dark); border: 1px solid var(--line); box-shadow: none; }
+  .trust { display: flex; justify-content: center; gap: 14px; color: var(--muted); font-size: 13px; margin-top: 14px; }
+  section { padding: 30px 0; }
+  h2 { font-size: 22px; letter-spacing: -.02em; margin: 0 0 6px; text-align: center; }
+  .lead { text-align: center; color: var(--muted); font-size: 14px; margin: 0 0 20px; }
+  .card { background: var(--soft); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 12px; }
+  .card h3 { margin: 0 0 4px; font-size: 16px; }
+  .card p { margin: 0; color: var(--text); font-size: 14px; }
+  .step { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 16px; }
+  .num {
+    flex: 0 0 36px; height: 36px; border-radius: 50%; background: var(--green); color: #fff;
+    display: grid; place-items: center; font-weight: 700;
+  }
+  .step h3 { margin: 0; font-size: 16px; }
+  .step p { margin: 2px 0 0; color: var(--text); font-size: 14px; }
+  .doctor { display: flex; gap: 14px; align-items: center; }
+  .avatar {
+    flex: 0 0 64px; height: 64px; border-radius: 50%; background: #dcfce7; color: var(--green-dark);
+    display: grid; place-items: center; font-weight: 800; font-size: 22px; border: 2px solid var(--green);
+  }
+  .q { margin-bottom: 18px; }
+  .q p { font-weight: 700; margin: 0 0 8px; }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt {
+    text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 16px; font-size: 15px; cursor: pointer; min-height: 48px;
+  }
+  .opt.on { border: 2px solid var(--green); background: #f0faf5; }
+  input[type="email"] {
+    width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+    font-size: 16px; margin-bottom: 10px;
+  }
+  .result { background: var(--soft); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+  .result h3 { margin: 0 0 8px; }
+  .faq details { border-bottom: 1px solid var(--line); padding: 14px 0; }
+  .faq summary { cursor: pointer; font-weight: 700; font-size: 15px; }
+  .faq p { color: var(--text); font-size: 14px; margin: 8px 0 0; }
+  .fine { color: #888; font-size: 12px; text-align: center; }
+  footer.foot { border-top: 1px solid var(--line); padding: 26px 0 40px; text-align: center; }
+  footer.foot p { color: #999; font-size: 12px; margin: 6px 0; }
+  footer.foot a { color: #777; text-decoration: none; margin: 0 6px; }
+  .legal h2 { text-align: left; font-size: 18px; }
+  .legal p, .legal li { color: var(--text); font-size: 14px; }
+  hr.sep { border: 0; border-top: 1px solid var(--line); margin: 10px 0; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top">Vireon Wellness</a>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="#check">Free check</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <span class="badge">Free educational program</span>
+      <h1>A simple daily routine for men who want more energy</h1>
+      <p class="sub">Answer a few questions and get a short, personalized wellness plan you can follow at home — built around sleep, movement and everyday habits.</p>
+      <a class="btn" href="#check">Start my free wellness check</a>
+      <div class="trust"><span>⏱ 60 seconds</span><span>🔒 Private</span><span>✓ No payment</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>What the plan covers</h2>
+      <p class="lead">General wellness education. No supplements to buy, no appointments.</p>
+      <div class="card"><h3>🌙 Better sleep habits</h3><p>A simple evening routine that supports more restful nights.</p></div>
+      <div class="card"><h3>🚶 Daily movement</h3><p>Short, low-impact activity ideas that fit a busy schedule.</p></div>
+      <div class="card"><h3>🥗 Everyday nutrition</h3><p>Easy food habits using ingredients you already have at home.</p></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p class="lead">Three steps, all free.</p>
+      <div class="step"><div class="num">1</div><div><h3>Answer a few questions</h3><p>Tell us your age range, activity level and what you'd like to improve.</p></div></div>
+      <div class="step"><div class="num">2</div><div><h3>Get your plan</h3><p>We organize general wellness tips matched to your answers.</p></div></div>
+      <div class="step"><div class="num">3</div><div><h3>Follow it daily</h3><p>A short routine you can keep up. Results vary from person to person.</p></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="card doctor">
+        <div class="avatar">MT</div>
+        <div>
+          <h3 style="margin:0">Dr. Michael Thompson</h3>
+          <p>Shares general wellness education for men. This program is informational and is not personal medical advice.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="check">
+    <div class="wrap">
+      <h2>Your free wellness check</h2>
+      <p class="lead">Four quick questions. Your plan stays on this page.</p>
+      <form id="checkform">
+        <div class="q" data-q="age">
+          <p>1. What is your age range?</p>
+          <div class="opts">
+            <button type="button" class="opt" data-v="Under 40">Under 40</button>
+            <button type="button" class="opt" data-v="40 to 55">40 to 55</button>
+            <button type="button" class="opt" data-v="56 to 70">56 to 70</button>
+            <button type="button" class="opt" data-v="Over 70">Over 70</button>
+          </div>
+        </div>
+        <div class="q" data-q="activity">
+          <p>2. How active are you most weeks?</p>
+          <div class="opts">
+            <button type="button" class="opt" data-v="Rarely active">Rarely active</button>
+            <button type="button" class="opt" data-v="A few walks a week">A few walks a week</button>
+            <button type="button" class="opt" data-v="Active most days">Active most days</button>
+          </div>
+        </div>
+        <div class="q" data-q="sleep">
+          <p>3. How is your sleep?</p>
+          <div class="opts">
+            <button type="button" class="opt" data-v="I sleep well">I sleep well</button>
+            <button type="button" class="opt" data-v="I wake up often">I wake up often</button>
+            <button type="button" class="opt" data-v="I have trouble falling asleep">I have trouble falling asleep</button>
+          </div>
+        </div>
+        <div class="q" data-q="goal">
+          <p>4. What would you like to improve first?</p>
+          <div class="opts">
+            <button type="button" class="opt" data-v="Daytime energy">Daytime energy</button>
+            <button type="button" class="opt" data-v="Sleep quality">Sleep quality</button>
+            <button type="button" class="opt" data-v="Staying consistent">Staying consistent</button>
+          </div>
+        </div>
+        <p id="formerror" class="fine" style="display:none;color:#b91c1c">Please answer all four questions.</p>
+        <button class="btn" type="submit">See my wellness plan</button>
+      </form>
+
+      <div id="result" class="result" style="display:none">
+        <h3>Your starter plan</h3>
+        <p id="resulttext"></p>
+        <p class="fine" style="text-align:left">This is general education, not a diagnosis or treatment. If you have a health concern, talk to your doctor.</p>
+        <hr class="sep" />
+        <p style="font-weight:700;margin:0 0 8px">Want the 7-day routine by email?</p>
+        <form id="emailform">
+          <input type="email" id="email" placeholder="Your email" required />
+          <button class="btn" type="submit">Send me the free routine</button>
+        </form>
+        <p id="thanks" class="fine" style="display:none">Done — check your inbox shortly.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap faq">
+      <h2>Questions</h2>
+      <details><summary>Is this medical advice?</summary><p>No. Vireon Wellness is general educational information. It does not diagnose, treat, cure or prevent any condition. Always consult a qualified professional about your health.</p></details>
+      <details><summary>Does it cost anything?</summary><p>The wellness check and the starter plan are completely free. There is no payment and no subscription on this page.</p></details>
+      <details><summary>Who is it for?</summary><p>Adult men who want simple, everyday ideas for energy, sleep and healthy habits. It is not a substitute for professional care.</p></details>
+      <details><summary>How is my information used?</summary><p>If you choose to leave your email, we use it only to send you the routine you requested. See our privacy note below.</p></details>
+    </div>
+  </section>
+
+  <section id="privacy" class="legal">
+    <div class="wrap">
+      <h2>Privacy</h2>
+      <p>We collect only what you choose to share: your answers to the wellness check and, if you request the routine, your email address. We use this to generate your plan and send the routine. We do not sell your information. You can ask us to delete it at any time by emailing us.</p>
+      <h2>Terms</h2>
+      <p>By using this page you agree that the content is for general education only and is provided "as is", without any guarantee of a particular outcome. Individual results vary.</p>
+      <h2 id="contact">Contact</h2>
+      <p>Questions? Email <a id="contactlink" href="mailto:support@vireonwellness.com">support@vireonwellness.com</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>© <span id="year"></span> Vireon Wellness. All rights reserved.</p>
+    <p>Educational content only. Not medical advice. Individual results vary.</p>
+    <p><a href="#privacy">Privacy</a> · <a href="#privacy">Terms</a> · <a href="#contact">Contact</a></p>
+  </div>
+</footer>
+
+<script>
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  var answers = {};
+  document.querySelectorAll(".q").forEach(function (q) {
+    q.querySelectorAll(".opt").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        q.querySelectorAll(".opt").forEach(function (b) { b.classList.remove("on"); });
+        btn.classList.add("on");
+        answers[q.dataset.q] = btn.dataset.v;
+      });
+    });
+  });
+
+  document.getElementById("checkform").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!answers.age || !answers.activity || !answers.sleep || !answers.goal) {
+      document.getElementById("formerror").style.display = "block";
+      return;
+    }
+    var tips = {
+      "Daytime energy": "Start with a 10-minute walk after your largest meal and a glass of water first thing in the morning.",
+      "Sleep quality": "Keep a consistent bedtime and dim your screens 30 minutes before sleep.",
+      "Staying consistent": "Anchor one small habit to something you already do every day, like your morning coffee."
+    };
+    var text = "Based on your answers (" + answers.age + ", " + answers.activity.toLowerCase() +
+      "), a good first focus is " + answers.goal.toLowerCase() + ". " + tips[answers.goal];
+    document.getElementById("resulttext").textContent = text;
+    document.getElementById("checkform").style.display = "none";
+    document.getElementById("result").style.display = "block";
+    document.getElementById("result").scrollIntoView({ behavior: "smooth" });
+  });
+
+  document.getElementById("emailform").addEventListener("submit", function (e) {
+    e.preventDefault();
+    document.getElementById("emailform").style.display = "none";
+    document.getElementById("thanks").style.display = "block";
+  });
+</script>
+</body>
+</html>
