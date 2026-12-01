@@ -51,21 +51,35 @@ function fbq(): FbqFn | null {
 
 type Params = Record<string, unknown>;
 
+/** Generates a dedup event ID shared between browser pixel and server CAPI. */
+export function pixelEventId(): string {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return crypto.randomUUID().replace(/-/g, "").slice(0, 24);
+  }
+  return Math.random().toString(36).slice(2) + Date.now().toString(36);
+}
+
 export function pageview() {
   fbq()?.("track", "PageView");
 }
 
-export function track(event: string, params?: Params) {
-  fbq()?.("track", event, params);
+export function track(event: string, params?: Params, eventID?: string) {
+  if (eventID) {
+    fbq()?.("track", event, params ?? {}, { eventID });
+  } else {
+    fbq()?.("track", event, params);
+  }
 }
 
-/** Fires `InitiateCheckout` for the plan behind a checkout button. */
-export function trackCheckout(contentName: string, value: number) {
+/** Fires `InitiateCheckout` with a dedup event ID for CAPI matching. */
+export function trackCheckout(contentName: string, value: number): string {
+  const eid = pixelEventId();
   track("InitiateCheckout", {
     content_name: contentName,
     currency: PIXEL_CURRENCY,
     value,
-  });
+  }, eid);
+  return eid;
 }
 
 /** `front` marks the entry offers, the only ones that start checkout recovery. */
@@ -92,6 +106,7 @@ export function planFromHref(href: string): Plan | undefined {
  * Fires `Purchase` once per session: `/thanks` is a plain page that can be
  * reloaded, and a reload is not a new sale.
  */
+/** Fires Purchase once per session, with event ID for CAPI dedup. */
 export function trackPurchase(value?: number) {
   if (typeof window !== "undefined") {
     try {
@@ -102,9 +117,10 @@ export function trackPurchase(value?: number) {
       /* private mode — fall through and track anyway */
     }
   }
+  const eid = pixelEventId();
   track("Purchase", {
     content_name: "Vireon Protocol",
     currency: PIXEL_CURRENCY,
     value: value ?? 0,
-  });
+  }, eid);
 }

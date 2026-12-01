@@ -125,6 +125,18 @@ async function migrate() {
     )
   `);
   await pool.query(`ALTER TABLE email_jobs ADD COLUMN IF NOT EXISTS clicked_at TIMESTAMPTZ`);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS capi_log (
+      event_id VARCHAR(40) NOT NULL,
+      event_name VARCHAR(30) NOT NULL,
+      email VARCHAR(255),
+      ok BOOLEAN NOT NULL DEFAULT true,
+      error TEXT,
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      PRIMARY KEY (event_id, event_name)
+    )
+  `);
   await pool.query(`CREATE INDEX IF NOT EXISTS idx_jobs_due ON email_jobs(send_at) WHERE status = 'pending'`);
 
   await pool.query(`

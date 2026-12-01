@@ -3,7 +3,7 @@
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { FB_PIXEL_ID, pageview, planFromHref, track, trackCheckout, trackPurchase } from "@/lib/pixel";
+import { FB_PIXEL_ID, pageview, pixelEventId, planFromHref, track, trackCheckout, trackPurchase } from "@/lib/pixel";
 import { sendLead, withLead } from "@/lib/lead";
 
 /**
@@ -24,7 +24,11 @@ export function MetaPixel() {
     } else {
       pageview();
     }
-    if (pathname === "/offer") track("Lead");
+    if (pathname === "/offer") {
+      const eid = pixelEventId();
+      track("Lead", {}, eid);
+      sendLead("quiz_completed", { capi_event_id: eid });
+    }
     if (pathname === "/thanks") trackPurchase();
   }, [pathname]);
 
@@ -37,11 +41,11 @@ export function MetaPixel() {
       if (!(anchor instanceof HTMLAnchorElement)) return;
       const plan = planFromHref(anchor.href);
       if (!plan) return;
-      trackCheckout(plan.name, plan.value);
+      const eid = trackCheckout(plan.name, plan.value);
       // Hrefs rendered before the lead existed get it now; the click's
       // default navigation reads the updated href.
       anchor.href = withLead(anchor.href);
-      if (plan.front) sendLead("checkout", { plan: plan.front });
+      if (plan.front) sendLead("checkout", { plan: plan.front, capi_event_id: eid, capi_event: "InitiateCheckout", capi_value: plan.value, capi_content: plan.name });
     }
 
     document.addEventListener("click", onClick, true);

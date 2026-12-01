@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { pool, ensureSchema, clientIp } from "@/lib/db";
 import { normalizeEmail } from "@/lib/email";
 import { enqueueRecovery } from "@/lib/emailJobs";
+import { capiConfigured, sendLead as capiLead, sendInitiateCheckout, userDataFromLead } from "@/lib/capi";
 
 export const dynamic = "force-dynamic";
 
@@ -104,6 +105,26 @@ export async function POST(req: NextRequest) {
       const who = { email: lead.email, name: lead.name, visitorId };
       if (step === "lead") await enqueueRecovery("quiz_abandon", who);
       if (step === "checkout") await enqueueRecovery("checkout_abandon", { ...who, data: plan ? { plan } : undefined });
+    }
+
+    // ── CAPI: Lead + InitiateCheckout (non-blocking) ──
+    const capiEventId = str(body.capi_event_id, 40);
+    if (capiConfigured() && capiEventId && lead.email) {
+      const ip = clientIp(req.headers);
+      const ua = str(req.headers.get("user-agent"), 500);
+      const userData = userDataFromLead({
+        email: lead.email, name: lead.name, visitor_id: visitorId,
+        fbc: str(body.fbc, 400), fbp: str(body.fbp, 255),
+        ip_address: ip, user_agent: ua,
+      });
+      const capiEvent = str(body.capi_event, 30);
+      if (capiEvent === "InitiateCheckout") {
+        const val = Number(body.capi_value) || 0;
+        const content = str(body.capi_content, 100) || "Vireon Protocol";
+        void sendInitiateCheckout(userData, capiEventId, val, content);
+      } else {
+        void capiLead(userData, capiEventId);
+      }
     }
 
     return NextResponse.json({ success: true, id: lead.id });

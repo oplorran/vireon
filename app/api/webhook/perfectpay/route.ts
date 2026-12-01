@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { pool, ensureSchema } from "@/lib/db";
 import { normalizeEmail } from "@/lib/email";
 import { cancelRecovery, enqueueAccess, enqueueRecovery, processDueEmails } from "@/lib/emailJobs";
+import { capiConfigured, eventId, sendPurchase, userDataFromLead, type UserData } from "@/lib/capi";
 
 export const dynamic = "force-dynamic";
 
@@ -155,6 +156,27 @@ export async function POST(req: NextRequest) {
       let queued = 0;
       for (const to of recipients) queued += await enqueueAccess({ email: to, name, visitorId });
       if (queued) void processDueEmails();
+
+      // ── CAPI: Purchase (non-blocking, deduped by event_id) ──
+      if (capiConfigured() && buyerEmail) {
+        const leadRow = visitorId
+          ? await pool.query(`SELECT fbc, fbp, ip_address, user_agent FROM leads WHERE visitor_id = $1`, [visitorId]).catch(() => ({ rows: [] }))
+          : { rows: [] };
+        const lr = leadRow.rows[0] || {};
+        const userData: UserData = userDataFromLead({
+          email: buyerEmail, name, phone, visitor_id: visitorId,
+          fbc: lr.fbc, fbp: lr.fbp, ip_address: lr.ip_address || (customer.ip as string) || null,
+          user_agent: lr.user_agent || (customer.user_agent as string) || null,
+        }, {
+          city: s(customer.city as string, 60),
+          state: s(customer.state as string, 30),
+          country: s(customer.country as string, 30),
+        });
+        const eid = eventId();
+        const amount = Number(body.sale_amount) || 0;
+        const productLabel = s(product.name) || "Vireon Protocol";
+        void sendPurchase(userData, eid, amount, productLabel, code!);
+      }
     } else if (buyerEmail && (status === "declined" || status === "abandoned")) {
       const lead = visitorId
         ? await pool.query(`SELECT name FROM leads WHERE visitor_id = $1`, [visitorId]).catch(() => ({ rows: [] }))
