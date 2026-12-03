@@ -26,8 +26,12 @@ function HomeRouter() {
 }
 
 function HomeLanding() {
-  const mirror = isMirrored();
-  const quizHref = mirror ? mirrorHref("quiz") : "/quiz";
+  function handleClick(e: React.MouseEvent) {
+    if (isMirrored()) {
+      e.preventDefault();
+      window.location.href = mirrorHref("quiz");
+    }
+  }
 
   return (
     <main className="min-h-screen bg-white">
@@ -63,8 +67,10 @@ function HomeLanding() {
           </p>
         </div>
 
+        {/* href="/quiz" is for direct access; onClick overrides for mirror */}
         <a
-          href={quizHref}
+          href="/quiz"
+          onClick={handleClick}
           className="mt-6 block w-full max-w-[400px] rounded-xl bg-[#15803d] py-4 text-center text-[16px] font-bold uppercase tracking-wide text-white shadow-[0_6px_20px_-6px_rgba(21,128,61,0.4)] transition-all duration-200 hover:bg-[#166534] active:scale-[0.98]"
         >
           Start my assessment →
