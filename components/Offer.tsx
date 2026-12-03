@@ -245,8 +245,11 @@ export function Offer() {
         frames.push(
           window.requestAnimationFrame(() => {
             const wide = window.matchMedia("(min-width: 768px)").matches;
-            const offset = wide ? 96 + (document.querySelector("vturb-smartplayer")?.clientHeight ?? 0) : 0;
-            const top = wide ? pitch.getBoundingClientRect().top + window.scrollY - offset : pitch.offsetTop;
+            // Mobile: scroll to the pricing cards (not the assessment) so the CTA is visible.
+            // Desktop: scroll to the pitch top (the VSL stays on screen).
+            const target = !wide && pricingRef.current ? pricingRef.current : pitch;
+            const offset = wide ? 96 + (document.querySelector("vturb-smartplayer")?.clientHeight ?? 0) : 16;
+            const top = target.getBoundingClientRect().top + window.scrollY - offset;
             window.scrollTo({ top: Math.max(0, Math.round(top)), behavior });
             pitch.focus({ preventScroll: true });
           }),
