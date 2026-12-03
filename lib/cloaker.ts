@@ -90,7 +90,12 @@ export function apiBase(): string {
  */
 export function mirrorHref(page: string): string {
   if (typeof window === "undefined") return `?pg=${page}`;
-  const params = new URLSearchParams(window.location.search);
-  params.set("pg", page);
-  return "?" + params.toString();
+  const url = new URL(window.location.href);
+  url.searchParams.set("pg", page);
+  return url.toString();
+}
+
+/** Full-page navigation that escapes the Next.js router. */
+export function mirrorNavigate(page: string): void {
+  window.location.assign(mirrorHref(page));
 }

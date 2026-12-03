@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { DoctorBadge, Stars } from "@/components/Identidade";
 import { Quiz } from "@/components/Quiz";
 import { Offer } from "@/components/Offer";
-import { isMirrored, mirrorHref } from "@/lib/cloaker";
+import { isMirrored, mirrorNavigate } from "@/lib/cloaker";
 
 /**
  * When behind a cloaker mirror, the entire funnel runs from this single route.
@@ -29,7 +29,7 @@ function HomeLanding() {
   function handleClick(e: React.MouseEvent) {
     if (isMirrored()) {
       e.preventDefault();
-      window.location.href = mirrorHref("quiz");
+      mirrorNavigate("quiz");
     }
   }
 
