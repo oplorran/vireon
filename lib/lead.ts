@@ -106,7 +106,8 @@ export function sendLead(step: LeadStep, extra: Record<string, unknown> = {}) {
       fbp: cookie("_fbp"),
       ...extra,
     });
-    void fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(
+    const base = typeof window !== "undefined" && !["vireonmax.com", "www.vireonmax.com", "localhost"].includes(window.location.hostname) ? "https://vireonmax.com" : "";
+    void fetch(`${base}/api/lead`, { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(
       () => {},
     );
   } catch {

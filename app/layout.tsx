@@ -4,6 +4,7 @@ import "./globals.css";
 import { LanguageProvider } from "@/lib/i18n";
 import { MetaPixel } from "@/components/MetaPixel";
 import { TitleSync } from "@/components/TitleSync";
+import { CloakerInit } from "@/components/CloakerInit";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const display = Sora({ subsets: ["latin"], variable: "--font-display", display: "swap" });
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${inter.variable} ${display.variable} scroll-smooth`}>
       <body className="font-sans antialiased">
         <LanguageProvider>
+          <CloakerInit />
           <MetaPixel />
           <TitleSync />
           {children}

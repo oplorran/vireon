@@ -6,6 +6,24 @@ import { capiConfigured, sendLead as capiLead, sendInitiateCheckout, userDataFro
 
 export const dynamic = "force-dynamic";
 
+/** CORS for mirror/cloaker domains. */
+function corsResponse(body: unknown, status = 200, req?: NextRequest) {
+  const origin = req?.headers.get("origin") || "*";
+  return NextResponse.json(body, {
+    status,
+    headers: {
+      "Access-Control-Allow-Origin": origin,
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+      Vary: "Origin",
+    },
+  });
+}
+
+export async function OPTIONS(req: NextRequest) {
+  return corsResponse(null, 204, req);
+}
+
 /** Funnel milestones, in order. A lead never moves backwards. */
 const STEPS = ["lead_capture", "lead", "quiz_completed", "checkout", "purchased"] as const;
 type Step = (typeof STEPS)[number];
@@ -127,11 +145,11 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    return NextResponse.json({ success: true, id: lead.id });
+    return corsResponse({ success: true, id: lead.id }, 200, req);
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error("[lead]", msg);
-    return NextResponse.json({ error: "internal" }, { status: 500 });
+    return corsResponse({ error: "internal" }, 500, req);
   }
 }
 
