@@ -79,3 +79,19 @@ const REAL_ORIGIN = "https://vireonmax.com";
 export function apiBase(): string {
   return frozen ? REAL_ORIGIN : "";
 }
+
+/**
+ * Rewrites internal hrefs to the real domain when behind a mirror.
+ * Funnel links like `/quiz` become `https://vireonmax.com/quiz?utm_source=...`
+ * so the browser does a full navigation to the real site (leaving the proxy).
+ * This is the only reliable way — the mirror can't serve Next.js subroutes.
+ */
+export function realHref(internalPath: string): string {
+  if (!frozen || typeof window === "undefined") return internalPath;
+  // Preserve the original query params (UTMs, fbclid, etc.)
+  const params = new URLSearchParams(window.location.search);
+  params.delete("twr_test");
+  params.delete("twrclid");
+  const qs = params.toString();
+  return `${REAL_ORIGIN}${internalPath}${qs ? "?" + qs : ""}`;
+}
