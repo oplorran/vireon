@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useUtms } from "@/lib/useUtms";
-import { isMirrored, realHref } from "@/lib/cloaker";
+import { isMirrored, mirrorHref } from "@/lib/cloaker";
 
 type Props = {
   href: string;
@@ -20,8 +20,9 @@ export function LinkComUtms({ href, className, style, children }: Props) {
   const { interno } = useUtms();
 
   if (isMirrored()) {
+    const page = href.replace(/^\//, "").split("?")[0] || "home";
     return (
-      <a href={realHref(href)} className={className} style={style}>
+      <a href={mirrorHref(page)} className={className} style={style}>
         {children}
       </a>
     );

@@ -81,17 +81,14 @@ export function apiBase(): string {
 }
 
 /**
- * Rewrites internal hrefs to the real domain when behind a mirror.
- * Funnel links like `/quiz` become `https://vireonmax.com/quiz?utm_source=...`
- * so the browser does a full navigation to the real site (leaving the proxy).
- * This is the only reliable way — the mirror can't serve Next.js subroutes.
+ * Builds a ?pg= URL for mirror navigation.
+ * The TWR Mirror serves everything from the same path — navigation between
+ * funnel pages uses `?pg=quiz`, `?pg=offer` etc., keeping the proxy happy.
+ * Same pattern as the LoveTrack Express funnels.
  */
-export function realHref(internalPath: string): string {
-  if (!frozen || typeof window === "undefined") return internalPath;
-  // Preserve the original query params (UTMs, fbclid, etc.)
-  const params = new URLSearchParams(window.location.search);
-  params.delete("twr_test");
-  params.delete("twrclid");
-  const qs = params.toString();
-  return `${REAL_ORIGIN}${internalPath}${qs ? "?" + qs : ""}`;
+export function mirrorHref(page: string): string {
+  if (typeof window === "undefined") return `/?pg=${page}`;
+  const url = new URL(window.location.href);
+  url.searchParams.set("pg", page);
+  return url.pathname + "?" + url.searchParams.toString();
 }

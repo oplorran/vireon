@@ -8,6 +8,7 @@ import { DoctorBadge, Stars } from "@/components/Identidade";
 import { ROUTES, VSL } from "@/lib/config";
 import { useUtms } from "@/lib/useUtms";
 import { getLead, saveLead, sendLead, visitorId } from "@/lib/lead";
+import { isMirrored, mirrorHref } from "@/lib/cloaker";
 
 /**
  * Original step order (e1–e23):
@@ -246,7 +247,11 @@ export function Quiz() {
       /* private mode */
     }
     sendLead("quiz_completed", quizPayload());
-    router.push(interno(ROUTES.offer));
+    if (isMirrored()) {
+      window.location.href = mirrorHref("offer");
+    } else {
+      router.push(interno(ROUTES.offer));
+    }
   }, [save, router, interno, quizPayload]);
 
   const advance = useCallback(() => {
