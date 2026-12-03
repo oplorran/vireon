@@ -89,8 +89,8 @@ export function apiBase(): string {
  * Same pattern as the LoveTrack Express funnels.
  */
 export function mirrorHref(page: string): string {
-  if (typeof window === "undefined") return `/?pg=${page}`;
-  const url = new URL(window.location.href);
-  url.searchParams.set("pg", page);
-  return url.pathname + "?" + url.searchParams.toString();
+  if (typeof window === "undefined") return `?pg=${page}`;
+  const params = new URLSearchParams(window.location.search);
+  params.set("pg", page);
+  return "?" + params.toString();
 }
