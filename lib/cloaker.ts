@@ -19,19 +19,21 @@
 
 const CANONICAL_HOSTS = ["vireonmax.com", "www.vireonmax.com", "localhost"];
 
-let frozen: string | null = null;
+/** Detect mirror synchronously — available immediately at first render. */
+function detectMirror(): boolean {
+  if (typeof window === "undefined") return false;
+  const host = window.location.hostname;
+  const params = new URLSearchParams(window.location.search);
+  return params.has("twrclid") || params.has("twr_test") || !CANONICAL_HOSTS.includes(host);
+}
+
+const _mirror = detectMirror();
+let frozen: string | null = _mirror && typeof window !== "undefined" ? window.location.href : null;
 
 /** Call once from the root layout or a top-level effect. */
 export function initCloakerCompat() {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || !_mirror) return;
 
-  const host = window.location.hostname;
-  const params = new URLSearchParams(window.location.search);
-  const isMirrored = params.has("twrclid") || !CANONICAL_HOSTS.includes(host);
-
-  if (!isMirrored) return;
-
-  // Save the landing URL — this is what stays in the address bar.
   frozen = window.location.href;
 
   // Intercept pushState/replaceState so Next.js can't change the URL.
@@ -68,9 +70,9 @@ export function initCloakerCompat() {
   console.log("[cloaker] Mirror mode active — URL frozen to landing page");
 }
 
-/** True when the page is served through a cloaker mirror. */
+/** True when the page is served through a cloaker mirror. Synchronous, available at first render. */
 export function isMirrored(): boolean {
-  return frozen !== null;
+  return _mirror;
 }
 
 const REAL_ORIGIN = "https://vireonmax.com";
